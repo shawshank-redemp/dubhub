@@ -27,7 +27,7 @@ for (const f of facts) {
   for (const s of f.sourceSnippets) console.log(`    ↳ ${s}`);
 }
 for (const r of rejected) {
-  console.log(`\nREJECTED (snippet not found)  ${r.statement}`);
+  console.log(`\nREJECTED (${r.why})  ${r.statement}`);
   for (const s of r.missingSnippets) console.log(`    ✗ ${s}`);
 }
 for (const d of overLimit) console.log(`\nOVER LIMIT (not used)  ${d.statement}`);

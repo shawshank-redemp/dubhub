@@ -30,7 +30,7 @@ const ctx = { header: card.header, players: playersByTeam(sc) };
 console.log(`\n${card.header}\nResult: ${sc.status}\nRun: ${runId}   checker model: ${checkerModel()}\n`);
 
 const { facts, rejected: snippetRejects, overLimit } = await extractFacts(matchId, card, runId);
-for (const r of snippetRejects) console.log(`SNIPPET NOT FOUND, fact skipped: ${r.statement}`);
+for (const r of snippetRejects) console.log(`FACT SKIPPED (${r.why}): ${r.statement}`);
 
 // 2. Each fact through write + checks, one at a time (free-tier rate limits).
 const stored = storedForDuplicateCheck(db, matchId);
@@ -81,7 +81,8 @@ const totals = {
   runId, matchId, checkerModel: checkerModel(), duplicateThreshold: DUPLICATE_THRESHOLD,
   factsProposed: facts.length + snippetRejects.length + overLimit.length,
   factsKept: facts.length,
-  snippetNotFound: snippetRejects.length,
+  snippetNotFound: snippetRejects.filter((r) => r.why === "snippet_not_found").length,
+  rankingWithoutRankLine: snippetRejects.filter((r) => r.why === "ranking_without_rank_line").length,
   questionAttempts: allAttempts.length,
   acceptedFirstTry: firstTry,
   acceptedOnRetry: accepted.length - firstTry,
@@ -101,7 +102,7 @@ await mkdir("logs/generate", { recursive: true });
 await writeFile(`logs/generate/${matchId}-${runId}.json`, JSON.stringify({ totals, facts, snippetRejects, outcomes }, null, 2));
 
 console.log(`\n──────── totals ────────`);
-console.log(`Facts:              ${facts.length} kept of ${totals.factsProposed} proposed (snippet not found: ${snippetRejects.length})`);
+console.log(`Facts:              ${facts.length} kept of ${totals.factsProposed} proposed (snippet not found: ${totals.snippetNotFound}, ranking without RANK line: ${totals.rankingWithoutRankLine})`);
 console.log(`Accepted:           ${accepted.length} of ${facts.length} facts (${pct(accepted.length, facts.length)})  first try: ${firstTry} (${pct(firstTry, facts.length)})  on retry: ${totals.acceptedOnRetry}`);
 console.log(`Rejected (final):   ${finalRejects.length}  ${JSON.stringify(totals.rejectsByReasonFinal)}`);
 console.log(`Rejects, all tries: ${JSON.stringify(totals.rejectsByReasonAllAttempts)}  (${allAttempts.length} attempts)`);

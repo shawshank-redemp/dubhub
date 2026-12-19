@@ -188,5 +188,5 @@
       "correctVersion": "Sunil Kumar had the best bowling figures for Jammu and Kashmir (1 for 31)."
     }
   ],
-  "questionsNote": "real-q-1 was rejected by the Phase 2 checker; real-q-2 and real-q-3 passed it and were stored. Not yet in eval/golden.json."
+  "questionsNote": "real-q-1 was rejected by the Phase 2 v2 checker; real-q-2 and real-q-3 passed it and were stored. All three are in eval/golden.json."
 }

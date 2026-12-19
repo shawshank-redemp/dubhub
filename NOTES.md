@@ -1,12 +1,71 @@
 # NOTES
 
+## Phase 2, part 2: structured checker + code-computed rankings (2026-12-19)
+
+**Result:** on a fresh bank, 19/19 stored questions are correct (checked by hand), compared with 17/19 before.
+Eval: 18/19 errors caught, 0/51 false rejections. One match and one run, so this is strong evidence, not proof.
+
+### Step 1: structured checker (v3)
+
+The checker no longer gives a verdict. It returns `{ reasoning, premiseTrue, correctOptions: [...] }` and **code**
+accepts only if `premiseTrue && correctOptions == [ourIndex]`. Otherwise:
+false premise -> `ambiguous`, no option or 2+ options -> `ambiguous`, one different option -> `wrong_answer`.
+Why: with a single verdict, the checker wrote the right working ("Sunil Kumar is not in the options") and then
+picked "the best of the four". real-q-2 and real-q-3 (the two wrong questions that were stored) were added to
+`eval/golden.json`, which now has 70 items: 51 good, 19 errors.
+
+| checker | items | errors caught | planted | real | false rejections | calls | in / out tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v2 single verdict (before) | 68 | 16/17 | 11/11 | 5/6 | 0/51 | 66 | 41,678 / 5,450 |
+| v2 on the 2 new items only | 2 | 2/2 | | 2/2 | | 2 | |
+| **v3 structured (after)** | 70 | **18/19** | 11/11 | 7/8 | **0/51** | 68 | 50,381 / 6,628 |
+
+v3 missed real-q-3 ("top scorer of J&K **and** Mumbai and the match"): it read the question as "phrased loosely"
+and marked the premise true.
+
+**Run-to-run variance matters more than the version.** At temperature 0, v2 rejected real-q-2 and real-q-3 in the
+eval but passed both in the live run. Repeating the 8 real-error items 3 times with each version: v2 24/24,
+v3 24/24. The misses are intermittent (roughly 1 in 20-30 checks on hard items), and v2 vs v3 differ within that
+noise. v3 is kept because the accept rule is now code you can read and test, not because it measured better.
+A single eval run should be read as ±1-2 items.
+
+### Step 2: rankings computed in code
+
+`src/ingest/rankings.ts` computes these from the parsed scorecard and adds them to the scorecard text as `RANK` lines:
+top scorer per team and for the match; best bowling figures per team and for the match (most wickets, then fewest
+runs); best and worst economy (min 3 overs); highest and lowest strike rate (min 10 balls); most sixes. Economy and
+strike rate are compared exactly from runs and balls (cross-multiplied), not from the API's rounded figures. Equal
+deciding numbers produce `TIE between A and B`. Checked on this match (J&K best figures = Sunil Kumar 1/31) and on
+a hand-made tie case (equal top scorers, 2/21 beating 2/30, 3.3 overs counting as at least 3 overs).
+
+Extraction rules changed: every ranking fact must quote exactly one `RANK` line, and no other comparisons are
+allowed. **Code enforces it:** a fact using ranking words (top scorer, best, worst, most, highest, lowest, only,
+shared, tie…) without a `RANK` snippet is rejected as `ranking_without_rank_line` and counted. It fired 0 times in
+this run. The checker treats `RANK` lines as ground truth.
+
+| generate, fresh bank, same match | facts | accepted | rejected | wrong questions stored (hand audit) | LLM calls | in / out | extraction in / out |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| before: v2 checker, LLM ranks (r…024447) | 17 | 17 | 0 | **2/17** (J&K best figures, "top scorer of both teams") | 35 | 26,811 / 8,970 | 1,935 / 4,933 |
+| **after: v3 checker + RANK lines (r…031936)** | 19 | 19 | 0 | **0/19** | 39 | 24,817 / 4,856 | 2,208 / 1,497 |
+
+What changed, and what did not:
+- The improvement comes from **removing the error at its source**, not from the checker catching more. The checker
+  rejected nothing in either run. The ranking errors simply were not generated.
+- Extraction output dropped 70% (4,933 -> 1,497) because a ranking fact now quotes 1 line instead of up to 16.
+  **This changes the Phase 4 baseline:** the line-number optimisation should be measured against the new extraction
+  (in=2,208, out=1,497), not the v1 numbers below.
+- Correctness of ranking questions now depends on `rankings.ts`, which is plain code and can be unit tested.
+  The only tests so far are the two manual checks above.
+- Still weak: wrong options. The toss question offered "Delhi" and "Karnataka", and the J&K best-figures question
+  offered a player who did not bowl. They are correct but easy. Nothing checks option quality yet.
+- The old bank was kept as `data/trivia-before-rankings.db` (gitignored). The duplicate threshold was left at 0.92.
+
 ## Phase 2: Verify (2026-12-19)
 
 **Goal:** no wrong or ambiguous question gets through, proven with numbers.
 **Status:** all three checks, SQLite storage, one retry, and an eval are built and measured.
-**The goal is not met yet.** The eval catches 16/17 errors with 0 false rejections, but a live run still stored
-2 wrong questions out of 19. Both are ranking or false-premise questions where the checker's own working
-spots the problem and its verdict ignores it. The proposed fix is below.
+At the end of part 1 the goal was not met: the eval caught 16/17 errors with 0 false rejections, but a live run
+stored 2 wrong questions out of 19. **Part 2 (above) addresses this.**
 
 ### How to run
 

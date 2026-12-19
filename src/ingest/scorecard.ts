@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { rankingLines } from "./rankings.js";
 
 // Zod schema for a cricketdata.org /match_scorecard response, written from a real
 // cached response (data/raw/c01bee15-....json), plus a plain function that turns
@@ -94,6 +95,9 @@ export function scorecardToText(sc: Scorecard): ScorecardText {
       );
     }
   });
+
+  // Ground-truth rankings computed in code (see rankings.ts). The LLM quotes these instead of ranking itself.
+  lines.push("", "RANKINGS (computed from the full scorecard; ties are marked TIE)", ...rankingLines(sc, team));
 
   return { header, text: lines.join("\n"), lines: lines.filter((l) => l.length > 0) };
 }

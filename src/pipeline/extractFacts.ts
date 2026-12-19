@@ -15,7 +15,10 @@ const FactDraft = Fact.pick({ statement: true, sourceSnippets: true });
 type FactDraft = z.infer<typeof FactDraft>;
 const ExtractReply = z.object({ facts: z.array(FactDraft) });
 
-export type SnippetReject = { statement: string; missingSnippets: string[] };
+export type SnippetReject = { statement: string; missingSnippets: string[]; why: "snippet_not_found" | "ranking_without_rank_line" };
+
+// A fact that ranks players must quote a RANK line (computed in code). Words that signal a ranking:
+const RANKING_WORDS = /\b(top scorer|top-scorer|best|worst|most|highest|lowest|fewest|least|only|shared|tied?)\b/i;
 export type ExtractResult = { facts: Fact[]; rejected: SnippetReject[]; overLimit: FactDraft[] };
 
 const SYSTEM = `You extract trivia facts from a cricket scorecard. You reply only with JSON.
@@ -25,21 +28,20 @@ Rules:
 - One claim per fact. Never combine two claims in one fact (no "and", no "after winning the toss" add-ons); write two facts instead.
 - Each fact is short and can be checked against the scorecard. Use full player names and team names exactly as written.
 - sourceSnippets: copy every scorecard line needed to prove the fact, each as a COMPLETE line, character for character, including its prefix (e.g. "BAT Mumbai: ...").
-- Comparison facts (top scorer, best bowling figures, best economy, most sixes, ...) must quote EVERY line they compare against. Example: "X was the top scorer of the match" quotes every BAT line from both innings; "Y had the best economy for Mumbai" quotes every BOWL line of Mumbai's bowlers.
-- Only state numbers that appear in the quoted lines. Do not calculate new numbers (no sums, differences or required rates). Comparisons (higher, lowest, most) are fine.
-- "Best bowling figures" = most wickets; ties are broken by fewest runs conceded. Exactly one bowler has the best figures unless both wickets AND runs are equal.
-- Economy comparisons only include bowlers with at least 3 overs. Strike-rate comparisons only include batters who faced at least 10 balls. Say so in the fact (e.g. "among bowlers with at least 3 overs").
+- RANKINGS: never rank or compare players yourself. Every ranking fact (top scorer, best bowling figures, best or worst economy, highest or lowest strike rate, most sixes) must come from ONE "RANK" line and quote exactly that line. Say what the RANK line says and nothing more: same scope (team or match), same qualifier (e.g. "batters with at least 10 balls"). If the RANK line says TIE, the fact must say it was a tie and name everyone tied.
+- No other comparison facts: if there is no RANK line for a ranking (e.g. most fours, most maidens, best economy for one team), do not state it.
+- Only state numbers that appear in the quoted lines. Do not calculate new numbers (no sums, differences or required rates).
 - Overs use cricket notation: 8.3 overs = 8 overs and 3 balls. "retd out" = retired out. "c A b B" = caught by A off bowler B; "lbw b B" = leg before wicket to B; "b B" = bowled by B.
 
 Aim for 20 to ${MAX_FACTS} facts (never more than ${MAX_FACTS}), most interesting first. Cover ALL of these:
 1. The result and the margin; the toss.
-2. The top scorer of EACH team, and the top scorer of the match.
-3. Best bowling figures for EACH team, and for the match.
+2. The top scorer of EACH team, and the top scorer of the match (from RANK lines).
+3. Best bowling figures for EACH team, and for the match (from RANK lines).
 4. Milestones: 50s, 100s, 3+ wicket hauls, not-out innings in a chase.
-5. Standout strike rates: the highest AND the lowest (batters with at least 10 balls).
-6. Economy: the best AND the most expensive (bowlers with at least 3 overs).
+5. Strike rates: the highest AND the lowest (from RANK lines).
+6. Economy: the best AND the worst (from RANK lines).
 7. Who dismissed whom for the key batters (each team's top scorers and the not-out or 50+ batters): how they got out and to which bowler, and who took the catch.
-8. Other comparison facts (most sixes, most fours, most maidens).
+8. Most sixes (from the RANK line).
 Skip trivial facts: extras, wides and no-balls, low tail-end scores, unremarkable spells.
 
 Reply as: {"facts": [{"statement": "...", "sourceSnippets": ["<full line>", "..."]}]}`;
@@ -66,7 +68,12 @@ export async function extractFacts(matchId: string, card: ScorecardText, runId: 
   for (const draft of kept) {
     const missingSnippets = draft.sourceSnippets.filter((s) => !knownLines.has(s.trim()));
     if (missingSnippets.length > 0) {
-      rejected.push({ statement: draft.statement, missingSnippets });
+      rejected.push({ statement: draft.statement, missingSnippets, why: "snippet_not_found" });
+      continue;
+    }
+    // The LLM may not rank on its own: a ranking claim must rest on a RANK line.
+    if (RANKING_WORDS.test(draft.statement) && !draft.sourceSnippets.some((s) => s.trim().startsWith("RANK "))) {
+      rejected.push({ statement: draft.statement, missingSnippets: [], why: "ranking_without_rank_line" });
       continue;
     }
     facts.push(Fact.parse({ id: `${matchId}-${runId}-f${facts.length + 1}`, matchId, ...draft }));

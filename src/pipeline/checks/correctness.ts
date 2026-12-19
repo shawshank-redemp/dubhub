@@ -2,10 +2,17 @@ import { z } from "zod";
 import { callJson, checkerModel } from "../../llm/client.js";
 import type { CheckResult } from "./types.js";
 
-// Check 2, correctness: a separate LLM call answers the question from the evidence
-// lines alone. It never sees our answerIndex (so it cannot just agree with it) and
-// never sees the fact statement (the fact itself may be false: see eval/golden-real-errors.json).
-// We keep the question only if its independent answer matches ours.
+// Check 2, correctness: a separate LLM call judges the question from the evidence lines alone.
+// It never sees our answerIndex (so it cannot just agree with it) and never sees the fact
+// statement (the fact itself may be false: see eval/golden-real-errors.json).
+//
+// Structured verdict (v3): the model does NOT give a pass/fail. It reports two separate
+// judgements, and CODE decides:
+//   premiseTrue     - is everything the question states or assumes true per the evidence?
+//   correctOptions  - every option the evidence proves correct (fully correct, not "best available")
+// Accept only if premiseTrue && correctOptions is exactly [our answerIndex].
+// Why: with a single verdict the model often wrote the right working ("X is not among the options")
+// and then picked the best available option anyway. Separate fields remove that escape.
 
 export type CorrectnessInput = {
   id: string;
@@ -15,29 +22,33 @@ export type CorrectnessInput = {
   evidence: string[]; // the fact's sourceSnippets
 };
 
-// `reason` comes first on purpose: the model writes its working before it commits to an answer.
+// `reasoning` comes first on purpose: the model writes its working before it commits.
 const CheckReply = z.object({
-  reason: z.string(),
-  verdict: z.enum(["answer", "ambiguous"]),
-  answerIndex: z.number().int().min(0).max(3).nullable(),
+  reasoning: z.string(),
+  premiseTrue: z.boolean(),
+  correctOptions: z.array(z.number().int().min(0).max(3)),
 });
 export type CheckReply = z.infer<typeof CheckReply>;
 
 const SYSTEM = `You check cricket trivia questions. You reply only with JSON.
 
 You get evidence lines from a scorecard, a question and four numbered options (0-3).
-Using ONLY the evidence lines, decide which option is correct.
+Judge ONLY from the evidence lines. Report three things:
 
-Reply verdict "ambiguous" (answerIndex null) if ANY of these is true:
-- no option is correct;
-- more than one option is correct;
-- the question states or assumes something the evidence contradicts (a false premise);
-- the evidence lines are not enough to be sure (for example, a "top scorer of the match" question where the lines do not cover every batter).
-Otherwise reply verdict "answer" with the index of the single correct option.
+1. "reasoning": your short working, citing the lines you used.
+   For ranking questions (best figures, top scorer, best/worst economy or strike rate, most sixes, "shared" anything),
+   first write the full ranking of every player in the evidence with the numbers that decide it, then apply the tie-break.
 
-Ranking questions (best figures, top scorer, best/worst economy or strike rate, most sixes, "shared" anything):
-in "reason", FIRST write the full ranking of every player in the evidence lines with the numbers that decide it,
-THEN apply the tie-break, THEN choose. Players are only tied if every deciding number is equal.
+2. "premiseTrue": true only if EVERYTHING the question states or assumes is true according to the evidence.
+   Examples of a false premise: the question says a player took 3 wickets but the evidence shows 1;
+   says players "shared" figures that are not exactly equal; calls a player the top scorer of a team he is not top scorer of.
+   If the question states nothing beyond what it asks, premiseTrue is true.
+
+3. "correctOptions": the indexes of EVERY option that the evidence proves is a fully correct answer to the question as asked.
+   - An option is correct only if it is right, not merely the best of the four. If the true answer is not among the options, return [].
+   - If two or more options are correct, list them all.
+   - If the evidence lines are not enough to prove an option correct (for example, a "top scorer of the match" question
+     where the lines do not cover every batter), do not list it.
 
 Cricket conventions:
 - "Best bowling figures" = most wickets; ties are broken by fewest runs conceded. Example: 2/40 is better than 2/44,
@@ -46,8 +57,9 @@ Cricket conventions:
 - "c A b B" = caught by A off bowler B; "lbw b B" = leg before wicket to B; "b B" = bowled by B; "retd out" = retired out.
 - A batter who is "not out" was not dismissed. Players with no BAT line did not bat.
 - Only apply a minimum (balls faced, overs bowled) if the question states it.
+- "RANK" lines are computed from the full scorecard and are ground truth for the ranking they state (including TIE).
 
-Reply as: {"reason": "<short working, citing the lines you used>", "verdict": "answer" | "ambiguous", "answerIndex": 0-3 or null}`;
+Reply as: {"reasoning": "...", "premiseTrue": true | false, "correctOptions": [<indexes>]}`;
 
 export async function checkCorrectness(q: CorrectnessInput): Promise<CheckResult & { reply: CheckReply }> {
   const options = q.options.map((o, i) => `${i}. ${o}`).join("\n");
@@ -60,16 +72,15 @@ export async function checkCorrectness(q: CorrectnessInput): Promise<CheckResult
     model: checkerModel(),
   });
 
-  if (reply.verdict === "ambiguous" || reply.answerIndex === null) {
-    return { ok: false, reason: "ambiguous", explanation: reply.reason, reply };
+  const correct = [...new Set(reply.correctOptions)].sort();
+  const summary = `premiseTrue=${reply.premiseTrue} correctOptions=[${correct.join(",")}] key=${q.answerIndex}. ${reply.reasoning}`;
+
+  // Code decides, in this order.
+  if (!reply.premiseTrue) return { ok: false, reason: "ambiguous", explanation: `false premise. ${summary}`, reply };
+  if (correct.length === 0) return { ok: false, reason: "ambiguous", explanation: `no option proven correct. ${summary}`, reply };
+  if (correct.length > 1) return { ok: false, reason: "ambiguous", explanation: `more than one correct option. ${summary}`, reply };
+  if (correct[0] !== q.answerIndex) {
+    return { ok: false, reason: "wrong_answer", explanation: `checker found option ${correct[0]} ("${q.options[correct[0]!]}") correct, key says ${q.answerIndex}. ${summary}`, reply };
   }
-  if (reply.answerIndex !== q.answerIndex) {
-    return {
-      ok: false,
-      reason: "wrong_answer",
-      explanation: `checker picked ${reply.answerIndex} ("${q.options[reply.answerIndex]}"), key says ${q.answerIndex} ("${q.options[q.answerIndex]}"). ${reply.reason}`,
-      reply,
-    };
-  }
-  return { ok: true, note: reply.reason, reply };
+  return { ok: true, note: reply.reasoning, reply };
 }
