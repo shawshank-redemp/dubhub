@@ -3,6 +3,8 @@
 ## What this is
 A pipeline that turns finished cricket matches into fact-checked multiple-choice trivia questions,
 each with a predicted difficulty score, ready to be served to a swipe-style trivia feed.
+Besides MCQs, it builds dubdub-style game formats (Pair It, Lifeline) from the same verified facts
+(see "Output formats").
 
 Built as a portfolio project for dubdub (a Bengaluru trivia/puzzle app). Their feed ranks questions by
 difficulty, but a brand-new question has no play data yet. This project fills that gap: fresh,
@@ -22,7 +24,8 @@ Prefer simple, boring, well-explained solutions over clever ones. Every stage mu
   - Groq (free tier) for the difficulty panel (3-4 different small open models)
   - Provider, base URL, key and model name all come from env vars, never hard-coded
 - k6 for load testing
-- React (Vite) single page for the demo
+- React (Vite) single page for the demo: dark, card-based style that fits dubdub's feel.
+  Original layouts only (no copied dubdub screens or assets), and no player photos.
 
 ## Data source
 - cricketdata.org API, base `https://api.cricapi.com/v1`, key in `CRICKETDATA_API_KEY`
@@ -47,8 +50,18 @@ scorecard -> extract facts -> write MCQ -> check 1: format -> check 2: correctne
    (`bad_format | wrong_answer | ambiguous | duplicate`). Never silently drop.
 8. A failed question gets one retry from the same fact, then is logged as rejected.
 
+## Output formats
+All formats are built only from verified facts (facts that passed the snippet check and whose MCQ
+passed the correctness check). Built in Phase 3, not before.
+1. **MCQ**: the `Question` above.
+2. **Pair It**: a title ("Match the <match> performances") + 4 player <-> stat pairs.
+   Checks (code): every pair comes from a verified fact (store its factId), and no two pairs share
+   the same stat value, so each player has exactly one matching stat.
+3. **Lifeline** (optional): a player name + one clue built from a verified fact (store its factId).
+
 ## Schemas
 Defined in `src/schemas.ts`. `Fact`, `Question`, `RejectReason`. Use `answerIndex`, not answer text.
+`PairIt` and `Lifeline` are added in Phase 3.
 
 ## Engineering layer (after the pipeline works end to end)
 - Each pipeline stage becomes a BullMQ worker; jobs are idempotent (re-running a match creates no duplicates).
@@ -75,7 +88,7 @@ Defined in `src/schemas.ts`. `Fact`, `Question`, `RejectReason`. Use `answerInde
 ## Build phases
 1. Setup, schemas, cricket ingest with disk cache
 2. Fact extraction + question writing (one match, printed to console)
-3. Checks 1-3 + rejected table + one retry
+3. Checks 1-3 + rejected table + one retry; Pair It and Lifeline formats from verified facts
 4. Golden set + eval script
 5. Difficulty panel
 6. SQLite storage + Hono API + demo page that logs answers

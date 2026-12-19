@@ -44,7 +44,8 @@ Skip trivial facts: extras, wides and no-balls, low tail-end scores, unremarkabl
 
 Reply as: {"facts": [{"statement": "...", "sourceSnippets": ["<full line>", "..."]}]}`;
 
-export async function extractFacts(matchId: string, card: ScorecardText): Promise<ExtractResult> {
+/** runId keeps ids unique across runs: the LLM numbers facts differently each run, so "f3" alone is not stable. */
+export async function extractFacts(matchId: string, card: ScorecardText, runId: string): Promise<ExtractResult> {
   const reply = await callJson({
     label: "extractFacts",
     system: SYSTEM,
@@ -68,7 +69,7 @@ export async function extractFacts(matchId: string, card: ScorecardText): Promis
       rejected.push({ statement: draft.statement, missingSnippets });
       continue;
     }
-    facts.push(Fact.parse({ id: `${matchId}-f${facts.length + 1}`, matchId, ...draft }));
+    facts.push(Fact.parse({ id: `${matchId}-${runId}-f${facts.length + 1}`, matchId, ...draft }));
   }
 
   return { facts, rejected, overLimit };

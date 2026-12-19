@@ -25,8 +25,8 @@ const facts: Fact[] = [
 ];
 
 for (const fact of facts) {
-  const q = await writeQuestion(fact, { header: card.header, players: playersByTeam(sc) });
-  console.log(`\nQ: ${q.question}`);
+  const { question: q, coreQuestion } = await writeQuestion(fact, { header: card.header, players: playersByTeam(sc) });
+  console.log(`\nQ: ${q.question}\n   core: ${coreQuestion}`);
   q.options.forEach((o, i) => console.log(`   ${i === q.answerIndex ? "✓" : " "} ${String.fromCharCode(65 + i)}. ${o}`));
   console.log(`   answerIndex=${q.answerIndex}   fact: ${fact.statement}`);
 }

@@ -1,14 +1,18 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { openDb, storedForDuplicateCheck } from "../db.js";
 import { getScorecard } from "../ingest/cricket.js";
 import { parseScorecard, playersByTeam, scorecardToText } from "../ingest/scorecard.js";
-import { getUsage } from "../llm/client.js";
+import { checkerModel, getUsage } from "../llm/client.js";
+import { DUPLICATE_THRESHOLD } from "../pipeline/checks/duplicate.js";
 import { extractFacts } from "../pipeline/extractFacts.js";
-import { writeQuestion } from "../pipeline/writeQuestion.js";
-import type { Fact, Question } from "../schemas.js";
+import { processFact, type FactOutcome } from "../pipeline/processFact.js";
+import { newRunId } from "../runId.js";
+import { RejectReason } from "../schemas.js";
 
-// Phase 1 end to end: match id -> scorecard (cached) -> facts -> one question per fact.
-// Prints every question with its options, the correct answer and the fact behind it,
-// then totals. A fact whose question fails is printed and counted, and the run goes on.
+// End to end: match id -> scorecard (cached) -> facts -> per fact: write, check 1-3, store or reject
+// (one retry). Prints every accepted question and every rejection, then pass rate and rejects by reason.
+
+const NEAR_BAND = 0.05; // show duplicate-check pairs within this distance of the threshold
 
 const matchId = process.argv[2];
 if (!matchId) {
@@ -16,61 +20,92 @@ if (!matchId) {
   process.exit(1);
 }
 const started = Date.now();
+const runId = newRunId();
+const db = openDb();
 
-// 1. Scorecard (from data/raw/ if already fetched).
+// 1. Scorecard and facts.
 const sc = parseScorecard(await getScorecard(matchId));
 const card = scorecardToText(sc);
 const ctx = { header: card.header, players: playersByTeam(sc) };
-console.log(`\n${card.header}\nResult: ${sc.status}\n`);
+console.log(`\n${card.header}\nResult: ${sc.status}\nRun: ${runId}   checker model: ${checkerModel()}\n`);
 
-// 2. Facts.
-const { facts, rejected, overLimit } = await extractFacts(matchId, card);
-for (const r of rejected) console.log(`SNIPPET NOT FOUND, fact skipped: ${r.statement}`);
+const { facts, rejected: snippetRejects, overLimit } = await extractFacts(matchId, card, runId);
+for (const r of snippetRejects) console.log(`SNIPPET NOT FOUND, fact skipped: ${r.statement}`);
 
-// 3. One question per fact, one call at a time (free tiers have low requests/minute limits).
-const questions: { question: Question; fact: Fact }[] = [];
-const failed: { fact: Fact; error: string }[] = [];
-for (const fact of facts) {
-  try {
-    questions.push({ question: await writeQuestion(fact, ctx), fact });
-  } catch (err) {
-    failed.push({ fact, error: (err as Error).message });
+// 2. Each fact through write + checks, one at a time (free-tier rate limits).
+const stored = storedForDuplicateCheck(db, matchId);
+const storedBefore = stored.length;
+const outcomes: FactOutcome[] = [];
+for (const fact of facts) outcomes.push(await processFact(fact, ctx, db, stored, runId));
+
+// 3. Print accepted questions and every rejected attempt.
+const letter = (i: number) => String.fromCharCode(65 + i);
+let n = 0;
+for (const o of outcomes) {
+  const tag = o.fact.id.split("-").at(-1);
+  for (const a of o.attempts.filter((a) => a.outcome !== "accepted")) {
+    console.log(`\n✗ [${tag} attempt ${a.attempt}] ${a.outcome.toUpperCase()}: ${a.question?.question ?? "(no question)"}`);
+    console.log(`   ${a.explanation}`);
   }
+  if (!o.accepted) continue;
+  const q = o.accepted;
+  console.log(`\n${++n}. ${q.question}${q.id.endsWith("-q2") ? "   (passed on retry)" : ""}`);
+  q.options.forEach((opt, i) => console.log(`   ${i === q.answerIndex ? "✓" : " "} ${letter(i)}. ${opt}`));
+  console.log(`   Fact ${tag}: ${o.fact.statement}`);
 }
 
-// 4. Print.
-questions.forEach(({ question: q, fact }, n) => {
-  console.log(`\n${n + 1}. ${q.question}`);
-  q.options.forEach((o, i) => console.log(`   ${i === q.answerIndex ? "✓" : " "} ${String.fromCharCode(65 + i)}. ${o}`));
-  console.log(`   Answer: ${String.fromCharCode(65 + q.answerIndex)} (${q.options[q.answerIndex]})`);
-  console.log(`   Fact ${fact.id.split("-").at(-1)}: ${fact.statement}`);
-  console.log(`   Evidence: ${fact.sourceSnippets.length === 1 ? fact.sourceSnippets[0] : `${fact.sourceSnippets.length} scorecard lines`}`);
-});
-for (const f of failed) console.log(`\nQUESTION FAILED for ${f.fact.id}: ${f.error}`);
+// 4. Duplicate-check pairs near the threshold (both sides), so the threshold can be judged.
+const near = outcomes
+  .flatMap((o) => o.attempts)
+  .filter((a) => a.nearest && Math.abs(a.nearest.similarity - DUPLICATE_THRESHOLD) <= NEAR_BAND)
+  .sort((a, b) => b.nearest!.similarity - a.nearest!.similarity);
+console.log(`\n──────── duplicate check: pairs within ±${NEAR_BAND} of threshold ${DUPLICATE_THRESHOLD} ────────`);
+if (near.length === 0) console.log("(none)");
+for (const a of near) {
+  const s = a.nearest!.similarity;
+  console.log(`${s.toFixed(3)} ${s >= DUPLICATE_THRESHOLD ? "DUPLICATE" : "kept     "}  new: ${a.question?.question}`);
+  console.log(`                 old: ${a.nearest!.question}`);
+}
 
-// 5. Save the run, then totals.
+// 5. Totals.
+const allAttempts = outcomes.flatMap((o) => o.attempts);
+const accepted = outcomes.filter((o) => o.accepted);
+const firstTry = outcomes.filter((o) => o.attempts[0]?.outcome === "accepted").length;
+const byReason = (attempts: typeof allAttempts) =>
+  Object.fromEntries(RejectReason.options.map((r) => [r, attempts.filter((a) => a.outcome === r).length]));
+const finalRejects = outcomes.filter((o) => !o.accepted).map((o) => o.attempts.at(-1)!);
 const u = getUsage();
-const seconds = ((Date.now() - started) / 1000).toFixed(1);
+const pct = (a: number, b: number) => (b === 0 ? "n/a" : `${((100 * a) / b).toFixed(0)}%`);
+
 const totals = {
-  factsProposed: facts.length + rejected.length + overLimit.length,
+  runId, matchId, checkerModel: checkerModel(), duplicateThreshold: DUPLICATE_THRESHOLD,
+  factsProposed: facts.length + snippetRejects.length + overLimit.length,
   factsKept: facts.length,
-  snippetNotFound: rejected.length,
-  overLimit: overLimit.length,
-  questionsWritten: questions.length,
-  questionsFailed: failed.length,
-  llmCalls: u.calls,
-  inputTokens: u.inputTokens,
-  outputTokens: u.outputTokens,
-  thinkingTokens: u.thinkingTokens,
-  seconds: Number(seconds),
+  snippetNotFound: snippetRejects.length,
+  questionAttempts: allAttempts.length,
+  acceptedFirstTry: firstTry,
+  acceptedOnRetry: accepted.length - firstTry,
+  accepted: accepted.length,
+  rejectedFinal: finalRejects.length,
+  passRateFirstTry: facts.length ? firstTry / facts.length : null,
+  passRateFinal: facts.length ? accepted.length / facts.length : null,
+  rejectsByReasonAllAttempts: byReason(allAttempts),
+  rejectsByReasonFinal: byReason(finalRejects),
+  storedQuestionsBefore: storedBefore,
+  llmCalls: u.calls, inputTokens: u.inputTokens, outputTokens: u.outputTokens, embeddingCalls: u.embeddingCalls,
+  seconds: (Date.now() - started) / 1000,
 };
+await mkdir("metrics", { recursive: true });
+await writeFile(`metrics/generate-${runId}.json`, JSON.stringify(totals, null, 2) + "\n");
 await mkdir("logs/generate", { recursive: true });
-const saved = `logs/generate/${matchId}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-await writeFile(saved, JSON.stringify({ matchId, totals, facts, rejected, overLimit, questions, failed }, null, 2));
+await writeFile(`logs/generate/${matchId}-${runId}.json`, JSON.stringify({ totals, facts, snippetRejects, outcomes }, null, 2));
 
 console.log(`\n──────── totals ────────`);
-console.log(`Facts extracted:    ${totals.factsKept} kept of ${totals.factsProposed} proposed (snippet not found: ${totals.snippetNotFound}, over limit: ${totals.overLimit})`);
-console.log(`Questions written:  ${totals.questionsWritten} (failed: ${totals.questionsFailed})`);
-console.log(`Tokens:             in=${u.inputTokens} out=${u.outputTokens} thinking=${u.thinkingTokens} over ${u.calls} LLM calls`);
-console.log(`Time:               ${seconds} s`);
-console.log(`Saved:              ${saved}`);
+console.log(`Facts:              ${facts.length} kept of ${totals.factsProposed} proposed (snippet not found: ${snippetRejects.length})`);
+console.log(`Accepted:           ${accepted.length} of ${facts.length} facts (${pct(accepted.length, facts.length)})  first try: ${firstTry} (${pct(firstTry, facts.length)})  on retry: ${totals.acceptedOnRetry}`);
+console.log(`Rejected (final):   ${finalRejects.length}  ${JSON.stringify(totals.rejectsByReasonFinal)}`);
+console.log(`Rejects, all tries: ${JSON.stringify(totals.rejectsByReasonAllAttempts)}  (${allAttempts.length} attempts)`);
+console.log(`Bank (this match):  ${storedBefore} questions before, ${storedBefore + accepted.length} after`);
+console.log(`Tokens:             in=${u.inputTokens} out=${u.outputTokens} over ${u.calls} LLM calls, ${u.embeddingCalls} embedding calls`);
+console.log(`Time:               ${totals.seconds.toFixed(1)} s`);
+console.log(`Saved:              metrics/generate-${runId}.json, logs/generate/${matchId}-${runId}.json`);

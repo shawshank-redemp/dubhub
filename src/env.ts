@@ -14,6 +14,11 @@ const LlmEnv = z.object({
   LLM_BASE_URL: z.string().url("LLM_BASE_URL must be a URL"),
   LLM_API_KEY: z.string().min(1, "LLM_API_KEY is missing (see .env.example)"),
   LLM_MODEL: z.string().min(1, "LLM_MODEL is missing (see .env.example)"),
+  // Optional: a different (e.g. cheaper) model for the correctness checker. Defaults to LLM_MODEL.
+  LLM_CHECKER_MODEL: z.string().optional(),
+  EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
+  // Minimum gap between chat calls. 4000 ms = 15/min, the Gemini free-tier limit.
+  LLM_MIN_INTERVAL_MS: z.coerce.number().int().min(0).default(4000),
 });
 
 function load<T extends z.ZodTypeAny>(schema: T): z.infer<T> {

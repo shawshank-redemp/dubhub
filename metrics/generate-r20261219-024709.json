@@ -1,0 +1,34 @@
+{
+  "runId": "r20261219-024709",
+  "matchId": "c01bee15-ee17-456a-bf86-f90fccff1422",
+  "checkerModel": "gemini-2.5-flash",
+  "duplicateThreshold": 0.92,
+  "factsProposed": 17,
+  "factsKept": 17,
+  "snippetNotFound": 0,
+  "questionAttempts": 17,
+  "acceptedFirstTry": 2,
+  "acceptedOnRetry": 0,
+  "accepted": 2,
+  "rejectedFinal": 15,
+  "passRateFirstTry": 0.11764705882352941,
+  "passRateFinal": 0.11764705882352941,
+  "rejectsByReasonAllAttempts": {
+    "bad_format": 0,
+    "wrong_answer": 0,
+    "ambiguous": 0,
+    "duplicate": 15
+  },
+  "rejectsByReasonFinal": {
+    "bad_format": 0,
+    "wrong_answer": 0,
+    "ambiguous": 0,
+    "duplicate": 15
+  },
+  "storedQuestionsBefore": 17,
+  "llmCalls": 35,
+  "inputTokens": 27128,
+  "outputTokens": 8757,
+  "embeddingCalls": 17,
+  "seconds": 142.033
+}

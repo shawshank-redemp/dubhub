@@ -10,6 +10,7 @@ import { Question, type Fact } from "../schemas.js";
 
 const WriteReply = z.object({
   question: z.string().min(1),
+  coreQuestion: z.string().min(1),
   correctAnswer: z.string().min(1),
   wrongAnswers: z.array(z.string().min(1)).length(3),
 });
@@ -31,12 +32,16 @@ Rules:
   - a team -> the other team or a short phrase of the same form.
 - Wrong answers must be clearly wrong according to the fact. All four answers must be different.
 - No "all of the above" or "none of the above". Keep answers short (a name, a number, or a few words).
+- coreQuestion: the same question with the match context removed (no tournament, venue, date, or "in the match between A and B"). Team names stay only where they are part of what is asked. Example: "Who was the top scorer for Mumbai?"
 
-Reply as: {"question": "...", "correctAnswer": "...", "wrongAnswers": ["...", "...", "..."]}`;
+Reply as: {"question": "...", "coreQuestion": "...", "correctAnswer": "...", "wrongAnswers": ["...", "...", "..."]}`;
 
-export async function writeQuestion(fact: Fact, ctx: MatchContext): Promise<Question> {
+/** The question, plus its match-free core used by the duplicate check. */
+export type Written = { question: Question; coreQuestion: string };
+
+export async function writeQuestion(fact: Fact, ctx: MatchContext, attempt = 1): Promise<Written> {
   const reply = await callJson({
-    label: `writeQuestion:${fact.id}`,
+    label: `writeQuestion:${fact.id}-q${attempt}`,
     system: SYSTEM,
     user: `Match: ${ctx.header}\n\nPlayers in this match:\n${ctx.players}\n\nFact: ${fact.statement}\n\nEvidence lines:\n${fact.sourceSnippets.join("\n")}`,
     schema: WriteReply,
@@ -44,14 +49,15 @@ export async function writeQuestion(fact: Fact, ctx: MatchContext): Promise<Ques
   });
 
   const options = shuffle([reply.correctAnswer, ...reply.wrongAnswers]);
-  return Question.parse({
-    id: `${fact.id}-q1`,
+  const question = Question.parse({
+    id: `${fact.id}-q${attempt}`,
     factId: fact.id,
     category: "cricket",
     question: reply.question,
     options,
     answerIndex: options.indexOf(reply.correctAnswer),
   });
+  return { question, coreQuestion: reply.coreQuestion };
 }
 
 // Fisher-Yates shuffle (unbiased). Returns a new array.

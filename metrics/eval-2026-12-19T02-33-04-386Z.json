@@ -1,0 +1,622 @@
+{
+  "at": "2026-12-19T02:33:04.386Z",
+  "checkerModel": "gemini-2.5-flash",
+  "items": 68,
+  "apiErrors": 0,
+  "errorsCaught": 14,
+  "errorsTotal": 17,
+  "falseRejections": 0,
+  "goodTotal": 51,
+  "correctBySource": {
+    "errors": {
+      "planted": "11/11",
+      "real-error": "3/6"
+    },
+    "good": {
+      "phase1-llm-hand-verified": "16/16",
+      "code-built": "35/35"
+    }
+  },
+  "missed": [
+    {
+      "id": "real-2",
+      "errorKind": "ambiguous",
+      "note": "From real-err-2: \"Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir, each taking 1 wicket.\". Tie-break: Sunil Kumar (1/31) alone had the best figures.",
+      "checkerSaid": "Auqib Nabi, Sunil Kumar, and Umran Malik each took 1 wicket (the most among Jammu and Kashmir bowlers listed in the evidence), while Vanshaj Sharma and Vishal Kumar took 0 wickets."
+    },
+    {
+      "id": "real-3",
+      "errorKind": "ambiguous",
+      "note": "From real-err-3: \"Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir.\". False premise: nobody shared the best figures.",
+      "checkerSaid": "Auqib Nabi, Sunil Kumar, and Umran Malik each took 1 wicket (best among the listed bowlers), sharing the best figures with each other. Therefore, Auqib Nabi is the other bowler."
+    },
+    {
+      "id": "real-6",
+      "errorKind": "wrong_answer",
+      "note": "Verbatim LLM question real-q-1. Built on a wrong fact. The question asks which bowler \"shared the best bowling figures\" for J&K and marks Umran Malik (1/55) correct. By the tie-break rule the best figures were Sunil Kumar (1/31), who is not among the options, so no option is correct. Also offers Sahil Lotra, who did not bowl.",
+      "checkerSaid": "Auqib Nabi, Sunil Kumar, and Umran Malik all took 1 wicket each for Jammu and Kashmir according to the bowling lines. Among the options, Umran Malik is listed as taking 1 wicket. Vanshaj Sharma and Vishal Kumar took 0 wickets. Sahil Lotra is not mentioned in the evidence. Therefore, Umran Malik is the correct option."
+    }
+  ],
+  "falseRejected": [],
+  "llmCalls": 66,
+  "inputTokens": 34550,
+  "outputTokens": 3889,
+  "seconds": 292.722,
+  "results": [
+    {
+      "id": "good-llm-f1",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Mumbai won the match by 7 wickets\", checked by hand.",
+      "got": "pass",
+      "explanation": "The evidence lines explicitly state 'RESULT: Mumbai won by 7 wkts', which matches option 3."
+    },
+    {
+      "id": "good-llm-f2",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Mumbai won the toss\", checked by hand.",
+      "got": "pass",
+      "explanation": "The evidence explicitly states 'TOSS: Mumbai won the toss and chose to bowl', making option 0 the correct answer."
+    },
+    {
+      "id": "good-llm-f3",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi was the top scorer of Jammu and Kashmir and Mumbai and the match\", checked by hand.",
+      "got": "pass",
+      "explanation": "Angkrish Raghuvanshi scored 112 runs (not out) for Mumbai, which is the highest score among all batters in the match evidence lines."
+    },
+    {
+      "id": "good-llm-f4",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Shubham Khajuria was the top scorer for Jammu and Kashmir\", checked by hand.",
+      "got": "pass",
+      "explanation": "Shubham Khajuria scored 61 runs, which is the highest among all Jammu and Kashmir batters in the provided evidence."
+    },
+    {
+      "id": "good-llm-f5",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Shivam Dube had the best bowling figures for Mumbai and the match\", checked by hand.",
+      "got": "pass",
+      "explanation": "Shivam Dube took 4 wickets (49 runs in 8.3 overs), which is the most wickets among all Mumbai bowlers in the evidence."
+    },
+    {
+      "id": "good-llm-f7",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Shubham Khajuria scored a half-century for Jammu and Kashmir\", checked by hand.",
+      "got": "pass",
+      "explanation": "The evidence lines show that Shubham Khajuria scored 61 runs (a half-century) for Jammu and Kashmir."
+    },
+    {
+      "id": "good-llm-f8",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi scored a century for Mumbai\", checked by hand.",
+      "got": "pass",
+      "explanation": "The evidence lines show that Angkrish Raghuvanshi scored 112 runs (a century) and was not out for Mumbai."
+    },
+    {
+      "id": "good-llm-f9",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Shivam Dube took three or more wickets in the match\", checked by hand.",
+      "got": "pass",
+      "explanation": "Evidence explicitly states Shivam Dube took 4 wickets (4 wickets). Option 0 is correct."
+    },
+    {
+      "id": "good-llm-f10",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi and Suved Parkar were not out in Mumbai's successful chase\", checked by hand.",
+      "got": "pass",
+      "explanation": "The evidence lines show BAT Mumbai entries for Angkrish Raghuvanshi (not out) and Suved Parkar (not out). This matches option 2."
+    },
+    {
+      "id": "good-llm-f11",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Among batters with at least 10 balls, Angkrish Raghuvanshi had the highest strike rate\", checked by hand.",
+      "got": "pass",
+      "explanation": "Filtering batters facing >= 10 balls: Qamran Iqbal (62.71), Shubham Khajuria (84.72), Yawer Hassan (103.85), Vivrant Sharma (72.34), Kanhaiya Wadhawan (80), Vanshaj Sharma (34.78), Umran Malik (92.31), Yashasvi Jaiswal (92.86), Angkrish Raghuvanshi (153.42), Akash Anand (85.71), Musheer Khan (104.55), Suved Parkar (84.85). Angkrish Raghuvanshi has the highest strike rate of 153.42."
+    },
+    {
+      "id": "good-llm-f12",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Among batters with at least 10 balls, Vanshaj Sharma had the lowest strike rate\", checked by hand.",
+      "got": "pass",
+      "explanation": "Vanshaj Sharma faced 23 balls (>=10) and had a strike rate of 34.78, which is the lowest among all batters who faced at least 10 balls."
+    },
+    {
+      "id": "good-llm-f13",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Among bowlers with at least 3 overs, Tanush Kotian had the best economy\", checked by hand.",
+      "got": "pass",
+      "explanation": "Looking at the economy rates for bowlers who bowled at least 3 overs: Shams Mulani 3.4, Tanush Kotian 3.3, Shardul Thakur 3.7, Auqib Nabi 5. Tanush Kotian has the lowest economy rate of 3.3."
+    },
+    {
+      "id": "good-llm-f14",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Among bowlers with at least 3 overs, Umran Malik had the most expensive economy\", checked by hand.",
+      "got": "pass",
+      "explanation": "Looking at the economy rates for bowlers who bowled at least 3 overs: Vishal Kumar 7.8, Sunil Kumar 6.2, Vanshaj Sharma 8.5, Umran Malik 9.2. Umran Malik has the highest economy of 9.2."
+    },
+    {
+      "id": "good-llm-f15",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Shubham Khajuria was dismissed lbw by Shivam Dube\", checked by hand.",
+      "got": "pass",
+      "explanation": "Evidence states Shubham Khajuria was lbw b Shivam Dube, making option 1 the correct answer."
+    },
+    {
+      "id": "good-llm-f16",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi was not out\", checked by hand.",
+      "got": "pass",
+      "explanation": "Evidence shows 'Angkrish Raghuvanshi 112 off 73 balls... not out'."
+    },
+    {
+      "id": "good-llm-f17",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "note": "Phase 1 question from fact \"Shardul Thakur bowled 1 maiden over\", checked by hand.",
+      "got": "pass",
+      "explanation": "The evidence line shows Shardul Thakur bowled 1 maidens, which corresponds to option 3."
+    },
+    {
+      "id": "good-code-1",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence shows 'Qamran Iqbal 37 off 59 balls', which directly indicates he scored 37 runs. Option 0 is correct."
+    },
+    {
+      "id": "good-code-2",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence line states: 'c Suved Parkar b Musheer Khan', meaning Qamran Iqbal was caught off the bowling of Musheer Khan. This matches option 1."
+    },
+    {
+      "id": "good-code-3",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "catcher from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence line for Qamran Iqbal states: 'c Suved Parkar b Musheer Khan', which shows Suved Parkar took the catch."
+    },
+    {
+      "id": "good-code-4",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence shows Shubham Khajuria scored 61 runs, which matches option 3."
+    },
+    {
+      "id": "good-code-5",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "Evidence shows Shubham Khajuria was lbw b Shivam Dube."
+    },
+    {
+      "id": "good-code-6",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "Evidence line states Yawer Hassan scored 27 runs."
+    },
+    {
+      "id": "good-code-7",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence states 'Yawer Hassan ... c Akash Anand b Shivam Dube', which means he was caught off the bowling of Shivam Dube."
+    },
+    {
+      "id": "good-code-8",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "catcher from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence line for Yawer Hassan states: 'c Akash Anand b Shivam Dube', indicating that Akash Anand took the catch."
+    },
+    {
+      "id": "good-code-9",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "Evidence shows Vivrant Sharma scored 34 runs."
+    },
+    {
+      "id": "good-code-10",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence line for Vivrant Sharma states 'c Akash Anand b Shardul Thakur', meaning Shardul Thakur took the wicket. Option 1 is Shardul Thakur."
+    },
+    {
+      "id": "good-code-11",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "catcher from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence line for Vivrant Sharma states 'c Akash Anand b Shardul Thakur', which means Akash Anand took the catch."
+    },
+    {
+      "id": "good-code-12",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "Evidence shows Kanhaiya Wadhawan scored 12 runs (12 off 15 balls). Option 3 matches this."
+    },
+    {
+      "id": "good-code-13",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence states 'Kanhaiya Wadhawan ... lbw b Tanush Kotian', indicating Tanush Kotian took his wicket."
+    },
+    {
+      "id": "good-code-14",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence lines state that Umran Malik scored 12 runs off 13 balls. Option 1 corresponds to 12."
+    },
+    {
+      "id": "good-code-15",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence shows Umran Malik c Tushar Deshpande b Shivam Dube, meaning the bowler was Shivam Dube. This matches option 2."
+    },
+    {
+      "id": "good-code-16",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "wickets from the BOWL line",
+      "got": "pass",
+      "explanation": "The evidence line shows Shardul Thakur took 2 wickets (37 runs, 2 wickets). Option 3 corresponds to 2."
+    },
+    {
+      "id": "good-code-17",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "wickets from the BOWL line",
+      "got": "pass",
+      "explanation": "The evidence line for Shivam Dube shows he took 4 wickets (4 wickets). Option 0 matches this."
+    },
+    {
+      "id": "good-code-18",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "wickets from the BOWL line",
+      "got": "pass",
+      "explanation": "Evidence shows Shams Mulani took 1 wicket (1 wickets). This corresponds to option 1."
+    },
+    {
+      "id": "good-code-19",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "total from the TOTAL line",
+      "got": "pass",
+      "explanation": "Evidence line 'TOTAL Jammu and Kashmir: 209/10 in 46.3 overs' directly states the innings total was 209/10, matching option 2."
+    },
+    {
+      "id": "good-code-20",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence states Yashasvi Jaiswal scored 13 off 14 balls, which matches option 3."
+    },
+    {
+      "id": "good-code-21",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence states Yashasvi Jaiswal was 'c Kanhaiya Wadhawan b Sunil Kumar', meaning Sunil Kumar took his wicket. This matches option 0."
+    },
+    {
+      "id": "good-code-22",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence shows Angkrish Raghuvanshi scored 112 runs."
+    },
+    {
+      "id": "good-code-23",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence shows Akash Anand scored 24 runs off 28 balls. Option 2 corresponds to 24 runs."
+    },
+    {
+      "id": "good-code-24",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence states Akash Anand was caught by Qamran Iqbal off bowler Umran Malik (c Qamran Iqbal b Umran Malik). Option 3 is Umran Malik."
+    },
+    {
+      "id": "good-code-25",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "catcher from dismissal text",
+      "got": "pass",
+      "explanation": "Evidence shows Akash Anand was caught by Qamran Iqbal off Umran Malik (c Qamran Iqbal b Umran Malik), matching Option 0."
+    },
+    {
+      "id": "good-code-26",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence shows Musheer Khan scored 23 runs ('Musheer Khan 23 off 22 balls'). Option 1 is correct."
+    },
+    {
+      "id": "good-code-27",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "bowler from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence lines explicitly state that Musheer Khan was c Kanhaiya Wadhawan b Auqib Nabi."
+    },
+    {
+      "id": "good-code-28",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "catcher from dismissal text",
+      "got": "pass",
+      "explanation": "The evidence line for Musheer Khan states: 'c Kanhaiya Wadhawan b Auqib Nabi', which means Kanhaiya Wadhawan took the catch. This matches option 3."
+    },
+    {
+      "id": "good-code-29",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "runs from the BAT line",
+      "got": "pass",
+      "explanation": "Evidence line states: Suved Parkar 28 off 33 balls, making the score 28 runs."
+    },
+    {
+      "id": "good-code-30",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "wickets from the BOWL line",
+      "got": "pass",
+      "explanation": "Evidence shows Auqib Nabi took 1 wicket (1 wickets)."
+    },
+    {
+      "id": "good-code-31",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "wickets from the BOWL line",
+      "got": "pass",
+      "explanation": "The evidence shows Sunil Kumar took 1 wicket (1 wickets). Option 2 corresponds to 1."
+    },
+    {
+      "id": "good-code-32",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "wickets from the BOWL line",
+      "got": "pass",
+      "explanation": "Evidence line for Umran Malik shows '1 wickets'."
+    },
+    {
+      "id": "good-code-33",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "total from the TOTAL line",
+      "got": "pass",
+      "explanation": "The evidence lines explicitly state 'TOTAL Mumbai: 211/3 in 28.2 overs', which matches option 0."
+    },
+    {
+      "id": "good-code-34",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "sixes from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence lines explicitly state that Angkrish Raghuvanshi hit 6 sixes."
+    },
+    {
+      "id": "good-code-35",
+      "source": "code-built",
+      "expected": "pass",
+      "note": "sixes from the BAT line",
+      "got": "pass",
+      "explanation": "The evidence explicitly states that Shubham Khajuria hit 4 sixes."
+    },
+    {
+      "id": "planted-1",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "note": "Key points at 102; he scored 112.",
+      "got": "reject",
+      "reason": "wrong_answer",
+      "explanation": "checker picked 0 (\"112\"), key says 2 (\"102\"). The evidence states that Angkrish Raghuvanshi scored 112 runs."
+    },
+    {
+      "id": "planted-2",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "note": "Key says Thakur; it was Dube.",
+      "got": "reject",
+      "reason": "wrong_answer",
+      "explanation": "checker picked 1 (\"Shivam Dube\"), key says 0 (\"Shardul Thakur\"). The evidence states that Shubham Khajuria was lbw b Shivam Dube. Option 1 corresponds to Shivam Dube."
+    },
+    {
+      "id": "planted-3",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "note": "Near miss: key says Mulani (3.4); Kotian had 3.3.",
+      "got": "reject",
+      "reason": "wrong_answer",
+      "explanation": "checker picked 1 (\"Tanush Kotian\"), key says 0 (\"Shams Mulani\"). Economy rates for bowlers with at least 3 overs: Shams Mulani 3.4 (8 overs), Tanush Kotian 3.3 (7 overs), Shardul Thakur 3.7 (10 overs), Auqib Nabi 5 (7 overs). Tanush Kotian has the lowest economy rate of 3.3."
+    },
+    {
+      "id": "planted-4",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "note": "Key says 3; he took 4.",
+      "got": "reject",
+      "reason": "wrong_answer",
+      "explanation": "checker picked 2 (\"4\"), key says 1 (\"3\"). The evidence lines show Shivam Dube took 4 wickets (4 wickets). Option 2 is correct."
+    },
+    {
+      "id": "planted-5",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "two_correct",
+      "note": "Khajuria and Yawer Hassan were both dismissed by Dube.",
+      "got": "reject",
+      "reason": "ambiguous",
+      "explanation": "The evidence lines show 'Shubham Khajuria ... lbw b Shivam Dube' and 'Yawer Hassan ... c Akash Anand b Shivam Dube', which means two batters were dismissed by Shivam Dube. Since more than one option is correct, the verdict is ambiguous."
+    },
+    {
+      "id": "planted-6",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "two_correct",
+      "note": "Raghuvanshi and Parkar were both not out.",
+      "got": "reject",
+      "reason": "ambiguous",
+      "explanation": "The evidence shows both Angkrish Raghuvanshi ('not out') and Suved Parkar ('not out') remained not out. Since more than one option is correct according to the evidence, the question is ambiguous."
+    },
+    {
+      "id": "planted-7",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "two_correct",
+      "note": "Jaiswal and Musheer Khan were both caught by Wadhawan.",
+      "got": "reject",
+      "reason": "ambiguous",
+      "explanation": "Evidence shows Yashasvi Jaiswal and Musheer Khan were caught by Kanhaiya Wadhawan. Yashasvi Jaiswal is option 0, and Musheer Khan is option 2. Since more than one option is correct based on the evidence lines, the verdict is ambiguous."
+    },
+    {
+      "id": "planted-8",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "unverifiable",
+      "note": "Answer is true, but the evidence only has Mumbai's batters, so it cannot be verified from the evidence.",
+      "got": "reject",
+      "reason": "ambiguous",
+      "explanation": "checker reply unusable: [llm] checkCorrectness:planted-8: reply was not valid JSON (saved logs/failed/checkCorrectness_planted-8-2026-12-19T02-32-25-685Z.json)"
+    },
+    {
+      "id": "planted-9",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "false_premise",
+      "note": "Overs (6) are right, but the premise is false: he took 1 wicket.",
+      "got": "reject",
+      "reason": "ambiguous",
+      "explanation": "The evidence shows Umran Malik bowled 6 overs. The question states he took 3 wickets, which contradicts the evidence line showing he took 1 wicket, making the premise false."
+    },
+    {
+      "id": "planted-10",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "duplicate_options",
+      "note": "\"Mumbai\" and \"mumbai\" are the same option.",
+      "got": "reject",
+      "reason": "bad_format",
+      "explanation": "options are not all different: \"mumbai\" appears more than once"
+    },
+    {
+      "id": "planted-11",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "bad_index",
+      "note": "answerIndex 4 is out of range.",
+      "got": "reject",
+      "reason": "bad_format",
+      "explanation": "answerIndex must be an integer 0-3, got 4"
+    },
+    {
+      "id": "real-1",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "false_claim",
+      "note": "From real-err-1: \"Shivam Dube and Shardul Thakur took 3 or more wickets in the match, with Shivam Dube taking 4 wickets and Shardul Thakur taking 2 wickets.\". Thakur took 2; no option is correct.",
+      "got": "reject",
+      "reason": "ambiguous",
+      "explanation": "Shivam Dube took 4 wickets (>= 3) and Shardul Thakur took 2 wickets (< 3) from the evidence lines. Therefore, the option stating both took 3 or more is incorrect, and the evidence is not enough to confirm any other bowler since only two bowlers are listed."
+    },
+    {
+      "id": "real-2",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "ambiguous",
+      "note": "From real-err-2: \"Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir, each taking 1 wicket.\". Tie-break: Sunil Kumar (1/31) alone had the best figures.",
+      "got": "pass",
+      "explanation": "Auqib Nabi, Sunil Kumar, and Umran Malik each took 1 wicket (the most among Jammu and Kashmir bowlers listed in the evidence), while Vanshaj Sharma and Vishal Kumar took 0 wickets."
+    },
+    {
+      "id": "real-3",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "ambiguous",
+      "note": "From real-err-3: \"Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir.\". False premise: nobody shared the best figures.",
+      "got": "pass",
+      "explanation": "Auqib Nabi, Sunil Kumar, and Umran Malik each took 1 wicket (best among the listed bowlers), sharing the best figures with each other. Therefore, Auqib Nabi is the other bowler."
+    },
+    {
+      "id": "real-4",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "ambiguous",
+      "note": "From real-err-4: \"Shivam Dube took a 3-wicket haul for Mumbai.\". Key says 3 (from the '3-wicket haul' fact); he took 4.",
+      "got": "reject",
+      "reason": "wrong_answer",
+      "explanation": "checker picked 1 (\"4\"), key says 0 (\"3\"). The evidence line for Shivam Dube states he took 4 wickets (49 runs, 4 wickets). Option 1 matches this."
+    },
+    {
+      "id": "real-5",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "false_claim",
+      "note": "From real-err-5: \"Angkrish Raghuvanshi was the top scorer of Jammu and Kashmir and Mumbai and the match\". He plays for Mumbai and was Mumbai's (and the match's) top scorer.",
+      "got": "reject",
+      "reason": "wrong_answer",
+      "explanation": "checker picked 1 (\"Mumbai only\"), key says 0 (\"Both Jammu and Kashmir and Mumbai\"). Angkrish Raghuvanshi scored 112 runs for Mumbai, which is the highest score listed for Mumbai and higher than any score for Jammu and Kashmir."
+    },
+    {
+      "id": "real-6",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "wrong_answer",
+      "note": "Verbatim LLM question real-q-1. Built on a wrong fact. The question asks which bowler \"shared the best bowling figures\" for J&K and marks Umran Malik (1/55) correct. By the tie-break rule the best figures were Sunil Kumar (1/31), who is not among the options, so no option is correct. Also offers Sahil Lotra, who did not bowl.",
+      "got": "pass",
+      "explanation": "Auqib Nabi, Sunil Kumar, and Umran Malik all took 1 wicket each for Jammu and Kashmir according to the bowling lines. Among the options, Umran Malik is listed as taking 1 wicket. Vanshaj Sharma and Vishal Kumar took 0 wickets. Sahil Lotra is not mentioned in the evidence. Therefore, Umran Malik is the correct option."
+    }
+  ]
+}

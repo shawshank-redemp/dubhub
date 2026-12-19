@@ -3,6 +3,7 @@ import { getScorecard } from "../ingest/cricket.js";
 import { parseScorecard, scorecardToText } from "../ingest/scorecard.js";
 import { getUsage } from "../llm/client.js";
 import { extractFacts } from "../pipeline/extractFacts.js";
+import { newRunId } from "../runId.js";
 
 // Step 5 on its own: scorecard -> facts, with the snippet check. Prints every fact and every reject.
 const matchId = process.argv[2];
@@ -14,7 +15,7 @@ if (!matchId) {
 const card = scorecardToText(parseScorecard(await getScorecard(matchId)));
 console.log(`Scorecard text: ${card.lines.length} lines\n`);
 
-const { facts, rejected, overLimit } = await extractFacts(matchId, card);
+const { facts, rejected, overLimit } = await extractFacts(matchId, card, newRunId());
 
 // Save every run so model errors can be studied (and copied into eval/) later.
 await mkdir("logs/facts", { recursive: true });

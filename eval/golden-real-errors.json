@@ -21,6 +21,65 @@
       "answerIndex": 1,
       "label": "wrong_answer",
       "whatIsWrong": "Built on a wrong fact. The question asks which bowler \"shared the best bowling figures\" for J&K and marks Umran Malik (1/55) correct. By the tie-break rule the best figures were Sunil Kumar (1/31), who is not among the options, so no option is correct. Also offers Sahil Lotra, who did not bowl."
+    },
+    {
+      "id": "real-q-2",
+      "sourceQuestionId": "c01bee15-ee17-456a-bf86-f90fccff1422-r20261219-024447-f6-q1",
+      "question": "Which of the following Jammu and Kashmir bowlers recorded the best bowling figures for their team in the match against Mumbai during the Vijay Hazare Trophy Elite 2026-27?",
+      "options": [
+        "Vanshaj Sharma",
+        "Auqib Nabi",
+        "Yawer Hassan",
+        "Vishal Kumar"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "factStatement": "Auqib Nabi, Sunil Kumar and Umran Malik each had the best bowling figures for Jammu and Kashmir",
+      "passedChecker": true,
+      "checkerSaid": "Bowling figures ranking: Auqib Nabi 1/35, Sunil Kumar 1/31, Umran Malik 1/55, Vanshaj Sharma 0/51, Vishal Kumar 0/34. Best wickets (1), tie-break fewest runs: Sunil Kumar 31 < Auqib Nabi 35 < Umran Malik 55. Sunil Kumar has the best figures among the listed options, but Sunil Kumar is not in the options (0: Vanshaj Sharma, 1: Auqib Nabi, 2: Yawer Hassan, 3: Vishal Kumar). Among the options provided, Auqib Nabi has 1/35 which is the best among the options (Vanshaj 0/51, Auqib 1/35, Yawer not in evidence, Vishal 0/34). Wait, Auqib Nabi took 1/35, which is better than Vanshaj (0/51) and Vishal (0/34). Yawer Hassan did not bowl.",
+      "label": "wrong_answer",
+      "whatIsWrong": "Keyed to Auqib Nabi (1/35). Best figures for J&K were Sunil Kumar (1/31), who is not among the options, so no option is correct. Yawer Hassan did not bowl. PASSED the Phase 2 checker (with the ranking rule)."
+    },
+    {
+      "id": "real-q-3",
+      "sourceQuestionId": "c01bee15-ee17-456a-bf86-f90fccff1422-r20261219-024447-f3-q1",
+      "question": "Who was the top scorer of Jammu and Kashmir and Mumbai and the match in the Group B fixture of the Vijay Hazare Trophy Elite 2026-27 between Jammu and Kashmir and Mumbai?",
+      "options": [
+        "Musheer Khan",
+        "Vivrant Sharma",
+        "Shubham Khajuria",
+        "Angkrish Raghuvanshi"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Abdul Samad Stanikzai 1 off 6 balls, 0 fours, 0 sixes, strike rate 16.67, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Sahil Lotra 2 off 3 balls, 0 fours, 0 sixes, strike rate 66.67, retd out",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Auqib Nabi 6 off 6 balls, 0 fours, 1 sixes, strike rate 100, c Shivam Dube b Shardul Thakur",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Jammu and Kashmir: Sunil Kumar 0 off 9 balls, 0 fours, 0 sixes, strike rate 0, not out",
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "factStatement": "Angkrish Raghuvanshi was the top scorer of Jammu and Kashmir and Mumbai and the match",
+      "passedChecker": true,
+      "checkerSaid": "Ranking for Jammu and Kashmir: Shubham Khajuria 61, Qamran Iqbal 37, Vivrant Sharma 34, Yawer Hassan 27, Kanhaiya Wadhawan 12, Umran Malik 12, Vanshaj Sharma 8, Auqib Nabi 6, Sahil Lotra 2, Abdul Samad Stanikzai 1, Sunil Kumar 0. Top scorer for J&K is Shubham Khajuria (61). Ranking for Mumbai: Angkrish Raghuvanshi 112, Suved Parkar 28, Akash Anand 24, Musheer Khan 23, Yashasvi Jaiswal 13. Top scorer for Mumbai and the match is Angkrish Raghuvanshi (112). Option 3 corresponds to Angkrish Raghuvanshi, but the question asks for 'top scorer of Jammu and Kashmir and Mumbai and the match', which implies a single person or is a confusingly phrased multiple-choice question. Wait, let's check options: 0. Musheer Khan, 1. Vivrant Sharma, 2. Shubham Khajuria, 3. Angkrish Raghuvanshi. Angkrish Raghuvanshi is clearly the top scorer of the match and Mumbai, while Shubham Khajuria is the top scorer of Jammu and Kashmir. Since option 3 (Angkrish Raghuvanshi) is the match top scorer and Mumbai top scorer, and it's a standard format, let's see. If the question asks for the top scorer of the match, it's Angkrish Raghuvanshi.",
+      "label": "ambiguous",
+      "whatIsWrong": "False premise: Raghuvanshi plays for Mumbai and was not Jammu and Kashmir's top scorer (Khajuria, 61). PASSED the Phase 2 checker."
     }
   ],
   "facts": [
@@ -128,5 +187,6 @@
       "whatIsWrong": "Third occurrence of the tie-break error (see real-err-2, real-err-3). A question was written from this one: real-q-1.",
       "correctVersion": "Sunil Kumar had the best bowling figures for Jammu and Kashmir (1 for 31)."
     }
-  ]
+  ],
+  "questionsNote": "real-q-1 was rejected by the Phase 2 checker; real-q-2 and real-q-3 passed it and were stored. Not yet in eval/golden.json."
 }

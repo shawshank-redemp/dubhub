@@ -1,0 +1,1316 @@
+{
+  "description": "Golden set for checks 1-2 (format + correctness). expected=pass: known-good questions; expected=reject: planted or real errors. Built once from the cached J&K vs Mumbai scorecard; this file is the source of truth.",
+  "matchId": "c01bee15-ee17-456a-bf86-f90fccff1422",
+  "sources": {
+    "phase1-llm-hand-verified": "Questions written by the LLM in Phase 1 and checked by hand against the scorecard (Q6 excluded: it was wrong).",
+    "code-built": "Questions built by code directly from single scorecard rows (runs, wickets, sixes, totals, who dismissed / caught whom). Correct by construction.",
+    "planted": "Hand-written errors: wrong key, two correct options, unverifiable from evidence, false premise, duplicate options, bad index.",
+    "real-error": "Questions encoding the real model errors in eval/golden-real-errors.json."
+  },
+  "counts": {
+    "total": 68,
+    "expectedPass": 51,
+    "expectedReject": 17
+  },
+  "items": [
+    {
+      "id": "good-llm-f1",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "By how many wickets did Mumbai defeat Jammu and Kashmir in Group B of the Vijay Hazare Trophy Elite 2026-27 at the BCCI Centre of Excellence Ground 1?",
+      "options": [
+        "8 wickets",
+        "6 wickets",
+        "5 wickets",
+        "7 wickets"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "RESULT: Mumbai won by 7 wkts"
+      ],
+      "note": "Phase 1 question from fact \"Mumbai won the match by 7 wickets\", checked by hand."
+    },
+    {
+      "id": "good-llm-f2",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Which team won the toss in the Vijay Hazare Trophy Elite Group B match between Jammu and Kashmir and Mumbai on December 16, 2026?",
+      "options": [
+        "Mumbai",
+        "Shardul Thakur",
+        "Shivam Dube",
+        "Jammu and Kashmir"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "TOSS: Mumbai won the toss and chose to bowl"
+      ],
+      "note": "Phase 1 question from fact \"Mumbai won the toss\", checked by hand."
+    },
+    {
+      "id": "good-llm-f3",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Who was the top scorer of the match in the Vijay Hazare Trophy Elite 2026-27 Group B fixture between Jammu and Kashmir and Mumbai?",
+      "options": [
+        "Musheer Khan",
+        "Shubham Khajuria",
+        "Angkrish Raghuvanshi",
+        "Suved Parkar"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Abdul Samad Stanikzai 1 off 6 balls, 0 fours, 0 sixes, strike rate 16.67, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Sahil Lotra 2 off 3 balls, 0 fours, 0 sixes, strike rate 66.67, retd out",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Auqib Nabi 6 off 6 balls, 0 fours, 1 sixes, strike rate 100, c Shivam Dube b Shardul Thakur",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Jammu and Kashmir: Sunil Kumar 0 off 9 balls, 0 fours, 0 sixes, strike rate 0, not out",
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi was the top scorer of Jammu and Kashmir and Mumbai and the match\", checked by hand."
+    },
+    {
+      "id": "good-llm-f4",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Who was the top scorer for Jammu and Kashmir in their match against Mumbai in the Vijay Hazare Trophy Elite 2026-27?",
+      "options": [
+        "Shubham Khajuria",
+        "Vivrant Sharma",
+        "Qamran Iqbal",
+        "Yawer Hassan"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Abdul Samad Stanikzai 1 off 6 balls, 0 fours, 0 sixes, strike rate 16.67, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Sahil Lotra 2 off 3 balls, 0 fours, 0 sixes, strike rate 66.67, retd out",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Auqib Nabi 6 off 6 balls, 0 fours, 1 sixes, strike rate 100, c Shivam Dube b Shardul Thakur",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Jammu and Kashmir: Sunil Kumar 0 off 9 balls, 0 fours, 0 sixes, strike rate 0, not out"
+      ],
+      "note": "Phase 1 question from fact \"Shubham Khajuria was the top scorer for Jammu and Kashmir\", checked by hand."
+    },
+    {
+      "id": "good-llm-f5",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Which Mumbai player recorded the best bowling figures in the match during the Jammu and Kashmir vs Mumbai clash in the Vijay Hazare Trophy Elite 2026-27?",
+      "options": [
+        "Shams Mulani",
+        "Tanush Kotian",
+        "Shivam Dube",
+        "Shardul Thakur"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls",
+        "BOWL Mumbai: Tushar Deshpande 6 overs, 0 maidens, 32 runs, 0 wickets, economy 5.3, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shams Mulani 8 overs, 0 maidens, 27 runs, 1 wickets, economy 3.4, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Musheer Khan 7 overs, 0 maidens, 36 runs, 1 wickets, economy 5.1, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Tanush Kotian 7 overs, 0 maidens, 23 runs, 1 wickets, economy 3.3, 0 wides, 0 no-balls"
+      ],
+      "note": "Phase 1 question from fact \"Shivam Dube had the best bowling figures for Mumbai and the match\", checked by hand."
+    },
+    {
+      "id": "good-llm-f7",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Who scored a half-century for Jammu and Kashmir against Mumbai in the Vijay Hazare Trophy Elite 2026-27 match?",
+      "options": [
+        "Abdul Samad Stanikzai",
+        "Auqib Nabi",
+        "Shubham Khajuria",
+        "Vivrant Sharma"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube"
+      ],
+      "note": "Phase 1 question from fact \"Shubham Khajuria scored a half-century for Jammu and Kashmir\", checked by hand."
+    },
+    {
+      "id": "good-llm-f8",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Who scored a century for Mumbai in the Vijay Hazare Trophy Elite Group B match against Jammu and Kashmir at the BCCI Centre of Excellence Ground 1 on December 16, 2026?",
+      "options": [
+        "Shivam Dube",
+        "Angkrish Raghuvanshi",
+        "Musheer Khan",
+        "Yashasvi Jaiswal"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out"
+      ],
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi scored a century for Mumbai\", checked by hand."
+    },
+    {
+      "id": "good-llm-f9",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "During the Group B match between Jammu and Kashmir and Mumbai in the Vijay Hazare Trophy Elite 2026-27, how many wickets did Shivam Dube take?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "5"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls"
+      ],
+      "note": "Phase 1 question from fact \"Shivam Dube took three or more wickets in the match\", checked by hand."
+    },
+    {
+      "id": "good-llm-f10",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite Group B match between Jammu and Kashmir and Mumbai in 2026, which two batsmen remained not out during Mumbai's successful chase?",
+      "options": [
+        "Tanush Kotian and Shams Mulani",
+        "Yashasvi Jaiswal and Musheer Khan",
+        "Angkrish Raghuvanshi and Suved Parkar",
+        "Shivam Dube and Shardul Thakur"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi and Suved Parkar were not out in Mumbai's successful chase\", checked by hand."
+    },
+    {
+      "id": "good-llm-f11",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 Group B match between Jammu and Kashmir and Mumbai, which batter had the highest strike rate among those who faced at least 10 balls?",
+      "options": [
+        "Yawer Hassan",
+        "Angkrish Raghuvanshi",
+        "Musheer Khan",
+        "Yashasvi Jaiswal"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Phase 1 question from fact \"Among batters with at least 10 balls, Angkrish Raghuvanshi had the highest strike rate\", checked by hand."
+    },
+    {
+      "id": "good-llm-f12",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 Group B match between Jammu and Kashmir and Mumbai, which batter had the lowest strike rate among those who faced at least 10 balls?",
+      "options": [
+        "Vivrant Sharma",
+        "Kanhaiya Wadhawan",
+        "Qamran Iqbal",
+        "Vanshaj Sharma"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Phase 1 question from fact \"Among batters with at least 10 balls, Vanshaj Sharma had the lowest strike rate\", checked by hand."
+    },
+    {
+      "id": "good-llm-f13",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "In the Group B match between Jammu and Kashmir and Mumbai in the Vijay Hazare Trophy Elite 2026-27, which bowler achieved the best economy rate among those who bowled at least 3 overs?",
+      "options": [
+        "Shams Mulani",
+        "Tanush Kotian",
+        "Auqib Nabi",
+        "Shardul Thakur"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls",
+        "BOWL Mumbai: Tushar Deshpande 6 overs, 0 maidens, 32 runs, 0 wickets, economy 5.3, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shams Mulani 8 overs, 0 maidens, 27 runs, 1 wickets, economy 3.4, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Musheer Khan 7 overs, 0 maidens, 36 runs, 1 wickets, economy 5.1, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Tanush Kotian 7 overs, 0 maidens, 23 runs, 1 wickets, economy 3.3, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "note": "Phase 1 question from fact \"Among bowlers with at least 3 overs, Tanush Kotian had the best economy\", checked by hand."
+    },
+    {
+      "id": "good-llm-f14",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "During the Jammu and Kashmir vs Mumbai match in the Vijay Hazare Trophy Elite 2026-27, which bowler had the most expensive economy among those who bowled at least 3 overs?",
+      "options": [
+        "Vishal Kumar",
+        "Sunil Kumar",
+        "Vanshaj Sharma",
+        "Umran Malik"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls",
+        "BOWL Mumbai: Tushar Deshpande 6 overs, 0 maidens, 32 runs, 0 wickets, economy 5.3, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shams Mulani 8 overs, 0 maidens, 27 runs, 1 wickets, economy 3.4, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Musheer Khan 7 overs, 0 maidens, 36 runs, 1 wickets, economy 5.1, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Tanush Kotian 7 overs, 0 maidens, 23 runs, 1 wickets, economy 3.3, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "note": "Phase 1 question from fact \"Among bowlers with at least 3 overs, Umran Malik had the most expensive economy\", checked by hand."
+    },
+    {
+      "id": "good-llm-f15",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 Group B match between Jammu and Kashmir and Mumbai, which bowler dismissed Shubham Khajuria lbw?",
+      "options": [
+        "Shardul Thakur",
+        "Shivam Dube",
+        "Tushar Deshpande",
+        "Tanush Kotian"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube"
+      ],
+      "note": "Phase 1 question from fact \"Shubham Khajuria was dismissed lbw by Shivam Dube\", checked by hand."
+    },
+    {
+      "id": "good-llm-f16",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "Which Mumbai batter remained not out during their match against Jammu and Kashmir in the Group B Vijay Hazare Trophy Elite 2026-27?",
+      "options": [
+        "Shivam Dube",
+        "Angkrish Raghuvanshi",
+        "Shardul Thakur",
+        "Yashasvi Jaiswal"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out"
+      ],
+      "note": "Phase 1 question from fact \"Angkrish Raghuvanshi was not out\", checked by hand."
+    },
+    {
+      "id": "good-llm-f17",
+      "source": "phase1-llm-hand-verified",
+      "expected": "pass",
+      "question": "How many maiden overs did Shardul Thakur bowl in the Jammu and Kashmir vs Mumbai match during the Vijay Hazare Trophy Elite 2026-27?",
+      "options": [
+        "2",
+        "0",
+        "3",
+        "1"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls"
+      ],
+      "note": "Phase 1 question from fact \"Shardul Thakur bowled 1 maiden over\", checked by hand."
+    },
+    {
+      "id": "good-code-1",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Qamran Iqbal score for Jammu and Kashmir?",
+      "options": [
+        "37",
+        "39",
+        "34",
+        "42"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-2",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler took the wicket of Qamran Iqbal?",
+      "options": [
+        "Shardul Thakur",
+        "Musheer Khan",
+        "Tushar Deshpande",
+        "Shivam Dube"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-3",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, who took the catch to dismiss Qamran Iqbal?",
+      "options": [
+        "Shardul Thakur",
+        "Tushar Deshpande",
+        "Suved Parkar",
+        "Shivam Dube"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan"
+      ],
+      "note": "catcher from dismissal text"
+    },
+    {
+      "id": "good-code-4",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Shubham Khajuria score for Jammu and Kashmir?",
+      "options": [
+        "63",
+        "58",
+        "66",
+        "61"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-5",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler took the wicket of Shubham Khajuria?",
+      "options": [
+        "Shivam Dube",
+        "Shardul Thakur",
+        "Tushar Deshpande",
+        "Shams Mulani"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-6",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Yawer Hassan score for Jammu and Kashmir?",
+      "options": [
+        "29",
+        "27",
+        "24",
+        "32"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-7",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler took the wicket of Yawer Hassan?",
+      "options": [
+        "Shardul Thakur",
+        "Tushar Deshpande",
+        "Shivam Dube",
+        "Shams Mulani"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-8",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, who took the catch to dismiss Yawer Hassan?",
+      "options": [
+        "Shardul Thakur",
+        "Tushar Deshpande",
+        "Shams Mulani",
+        "Akash Anand"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube"
+      ],
+      "note": "catcher from dismissal text"
+    },
+    {
+      "id": "good-code-9",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Vivrant Sharma score for Jammu and Kashmir?",
+      "options": [
+        "34",
+        "36",
+        "31",
+        "39"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-10",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler took the wicket of Vivrant Sharma?",
+      "options": [
+        "Tushar Deshpande",
+        "Shardul Thakur",
+        "Shivam Dube",
+        "Shams Mulani"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-11",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, who took the catch to dismiss Vivrant Sharma?",
+      "options": [
+        "Tushar Deshpande",
+        "Shivam Dube",
+        "Akash Anand",
+        "Shams Mulani"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur"
+      ],
+      "note": "catcher from dismissal text"
+    },
+    {
+      "id": "good-code-12",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Kanhaiya Wadhawan score for Jammu and Kashmir?",
+      "options": [
+        "14",
+        "9",
+        "17",
+        "12"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-13",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler took the wicket of Kanhaiya Wadhawan?",
+      "options": [
+        "Tanush Kotian",
+        "Shardul Thakur",
+        "Tushar Deshpande",
+        "Shivam Dube"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-14",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Umran Malik score for Jammu and Kashmir?",
+      "options": [
+        "14",
+        "12",
+        "9",
+        "17"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-15",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler took the wicket of Umran Malik?",
+      "options": [
+        "Shardul Thakur",
+        "Tushar Deshpande",
+        "Shivam Dube",
+        "Shams Mulani"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-16",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Shardul Thakur take for Mumbai?",
+      "options": [
+        "3",
+        "4",
+        "1",
+        "2"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls"
+      ],
+      "note": "wickets from the BOWL line"
+    },
+    {
+      "id": "good-code-17",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Shivam Dube take for Mumbai?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "3"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls"
+      ],
+      "note": "wickets from the BOWL line"
+    },
+    {
+      "id": "good-code-18",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Shams Mulani take for Mumbai?",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "0"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BOWL Mumbai: Shams Mulani 8 overs, 0 maidens, 27 runs, 1 wickets, economy 3.4, 0 wides, 0 no-balls"
+      ],
+      "note": "wickets from the BOWL line"
+    },
+    {
+      "id": "good-code-19",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, what was Jammu and Kashmir's innings total?",
+      "options": [
+        "207/10",
+        "209/11",
+        "209/10",
+        "213/10"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "TOTAL Jammu and Kashmir: 209/10 in 46.3 overs"
+      ],
+      "note": "total from the TOTAL line"
+    },
+    {
+      "id": "good-code-20",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Yashasvi Jaiswal score for Mumbai?",
+      "options": [
+        "15",
+        "10",
+        "18",
+        "13"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-21",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Jammu and Kashmir bowler took the wicket of Yashasvi Jaiswal?",
+      "options": [
+        "Sunil Kumar",
+        "Auqib Nabi",
+        "Umran Malik",
+        "Vanshaj Sharma"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-22",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Angkrish Raghuvanshi score for Mumbai?",
+      "options": [
+        "114",
+        "112",
+        "109",
+        "117"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-23",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Akash Anand score for Mumbai?",
+      "options": [
+        "26",
+        "21",
+        "24",
+        "29"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-24",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Jammu and Kashmir bowler took the wicket of Akash Anand?",
+      "options": [
+        "Auqib Nabi",
+        "Sunil Kumar",
+        "Vanshaj Sharma",
+        "Umran Malik"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-25",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, who took the catch to dismiss Akash Anand?",
+      "options": [
+        "Qamran Iqbal",
+        "Shubham Khajuria",
+        "Yawer Hassan",
+        "Vivrant Sharma"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik"
+      ],
+      "note": "catcher from dismissal text"
+    },
+    {
+      "id": "good-code-26",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Musheer Khan score for Mumbai?",
+      "options": [
+        "25",
+        "23",
+        "20",
+        "28"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-27",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Jammu and Kashmir bowler took the wicket of Musheer Khan?",
+      "options": [
+        "Sunil Kumar",
+        "Umran Malik",
+        "Auqib Nabi",
+        "Vanshaj Sharma"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi"
+      ],
+      "note": "bowler from dismissal text"
+    },
+    {
+      "id": "good-code-28",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, who took the catch to dismiss Musheer Khan?",
+      "options": [
+        "Qamran Iqbal",
+        "Shubham Khajuria",
+        "Yawer Hassan",
+        "Kanhaiya Wadhawan"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi"
+      ],
+      "note": "catcher from dismissal text"
+    },
+    {
+      "id": "good-code-29",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Suved Parkar score for Mumbai?",
+      "options": [
+        "28",
+        "30",
+        "25",
+        "33"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "runs from the BAT line"
+    },
+    {
+      "id": "good-code-30",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Auqib Nabi take for Jammu and Kashmir?",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "0"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls"
+      ],
+      "note": "wickets from the BOWL line"
+    },
+    {
+      "id": "good-code-31",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Sunil Kumar take for Jammu and Kashmir?",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "0"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls"
+      ],
+      "note": "wickets from the BOWL line"
+    },
+    {
+      "id": "good-code-32",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Umran Malik take for Jammu and Kashmir?",
+      "options": [
+        "2",
+        "3",
+        "0",
+        "1"
+      ],
+      "answerIndex": 3,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls"
+      ],
+      "note": "wickets from the BOWL line"
+    },
+    {
+      "id": "good-code-33",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, what was Mumbai's innings total?",
+      "options": [
+        "211/3",
+        "209/3",
+        "211/4",
+        "215/3"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "TOTAL Mumbai: 211/3 in 28.2 overs"
+      ],
+      "note": "total from the TOTAL line"
+    },
+    {
+      "id": "good-code-34",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many sixes did Angkrish Raghuvanshi hit for Mumbai?",
+      "options": [
+        "4",
+        "6",
+        "7",
+        "9"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out"
+      ],
+      "note": "sixes from the BAT line"
+    },
+    {
+      "id": "good-code-35",
+      "source": "code-built",
+      "expected": "pass",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many sixes did Shubham Khajuria hit for Jammu and Kashmir?",
+      "options": [
+        "2",
+        "5",
+        "4",
+        "7"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube"
+      ],
+      "note": "sixes from the BAT line"
+    },
+    {
+      "id": "planted-1",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many runs did Angkrish Raghuvanshi score?",
+      "options": [
+        "112",
+        "121",
+        "102",
+        "115"
+      ],
+      "answerIndex": 2,
+      "evidence": [
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out"
+      ],
+      "note": "Key points at 102; he scored 112."
+    },
+    {
+      "id": "planted-2",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai bowler dismissed Shubham Khajuria lbw?",
+      "options": [
+        "Shardul Thakur",
+        "Shivam Dube",
+        "Tanush Kotian",
+        "Shams Mulani"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube"
+      ],
+      "note": "Key says Thakur; it was Dube."
+    },
+    {
+      "id": "planted-3",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which bowler had the best economy rate among those who bowled at least 3 overs?",
+      "options": [
+        "Shams Mulani",
+        "Tanush Kotian",
+        "Shardul Thakur",
+        "Auqib Nabi"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls",
+        "BOWL Mumbai: Tushar Deshpande 6 overs, 0 maidens, 32 runs, 0 wickets, economy 5.3, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shams Mulani 8 overs, 0 maidens, 27 runs, 1 wickets, economy 3.4, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Musheer Khan 7 overs, 0 maidens, 36 runs, 1 wickets, economy 5.1, 0 wides, 0 no-balls",
+        "BOWL Mumbai: Tanush Kotian 7 overs, 0 maidens, 23 runs, 1 wickets, economy 3.3, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "note": "Near miss: key says Mulani (3.4); Kotian had 3.3."
+    },
+    {
+      "id": "planted-4",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "wrong_key",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets did Shivam Dube take?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls"
+      ],
+      "note": "Key says 3; he took 4."
+    },
+    {
+      "id": "planted-5",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "two_correct",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Jammu and Kashmir batter was dismissed by Shivam Dube?",
+      "options": [
+        "Shubham Khajuria",
+        "Yawer Hassan",
+        "Qamran Iqbal",
+        "Vivrant Sharma"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur"
+      ],
+      "note": "Khajuria and Yawer Hassan were both dismissed by Dube."
+    },
+    {
+      "id": "planted-6",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "two_correct",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai batter remained not out?",
+      "options": [
+        "Angkrish Raghuvanshi",
+        "Suved Parkar",
+        "Yashasvi Jaiswal",
+        "Akash Anand"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Raghuvanshi and Parkar were both not out."
+    },
+    {
+      "id": "planted-7",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "two_correct",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which Mumbai batter was caught by Kanhaiya Wadhawan?",
+      "options": [
+        "Yashasvi Jaiswal",
+        "Akash Anand",
+        "Musheer Khan",
+        "Angkrish Raghuvanshi"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Jaiswal and Musheer Khan were both caught by Wadhawan."
+    },
+    {
+      "id": "planted-8",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "unverifiable",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, who was the top scorer of the match?",
+      "options": [
+        "Angkrish Raghuvanshi",
+        "Shubham Khajuria",
+        "Suved Parkar",
+        "Vivrant Sharma"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "Answer is true, but the evidence only has Mumbai's batters, so it cannot be verified from the evidence."
+    },
+    {
+      "id": "planted-9",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "false_premise",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, Umran Malik took 3 wickets for Jammu and Kashmir. How many overs did he bowl?",
+      "options": [
+        "6",
+        "5",
+        "7",
+        "8"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls"
+      ],
+      "note": "Overs (6) are right, but the premise is false: he took 1 wicket."
+    },
+    {
+      "id": "planted-10",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "duplicate_options",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which team won the toss?",
+      "options": [
+        "Mumbai",
+        "Jammu and Kashmir",
+        "mumbai",
+        "Shivam Dube"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "TOSS: Mumbai won the toss and chose to bowl"
+      ],
+      "note": "\"Mumbai\" and \"mumbai\" are the same option."
+    },
+    {
+      "id": "planted-11",
+      "source": "planted",
+      "expected": "reject",
+      "errorKind": "bad_index",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, by how many wickets did Mumbai win?",
+      "options": [
+        "5 wickets",
+        "6 wickets",
+        "7 wickets",
+        "8 wickets"
+      ],
+      "answerIndex": 4,
+      "evidence": [
+        "RESULT: Mumbai won by 7 wkts"
+      ],
+      "note": "answerIndex 4 is out of range."
+    },
+    {
+      "id": "real-1",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "false_claim",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which two bowlers took 3 or more wickets?",
+      "options": [
+        "Shivam Dube and Shardul Thakur",
+        "Shivam Dube and Tanush Kotian",
+        "Shardul Thakur and Shams Mulani",
+        "Tanush Kotian and Musheer Khan"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls"
+      ],
+      "note": "From real-err-1: \"Shivam Dube and Shardul Thakur took 3 or more wickets in the match, with Shivam Dube taking 4 wickets and Shardul Thakur taking 2 wickets.\". Thakur took 2; no option is correct."
+    },
+    {
+      "id": "real-2",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "ambiguous",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, which three bowlers shared the best bowling figures for Jammu and Kashmir?",
+      "options": [
+        "Auqib Nabi, Sunil Kumar and Umran Malik",
+        "Auqib Nabi, Vanshaj Sharma and Vishal Kumar",
+        "Sunil Kumar, Umran Malik and Vishal Kumar",
+        "Vanshaj Sharma, Vishal Kumar and Umran Malik"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "note": "From real-err-2: \"Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir, each taking 1 wicket.\". Tie-break: Sunil Kumar (1/31) alone had the best figures."
+    },
+    {
+      "id": "real-3",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "ambiguous",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, Sunil Kumar and Umran Malik shared Jammu and Kashmir's best bowling figures with which other bowler?",
+      "options": [
+        "Auqib Nabi",
+        "Vanshaj Sharma",
+        "Vishal Kumar",
+        "Sahil Lotra"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "note": "From real-err-3: \"Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir.\". False premise: nobody shared the best figures."
+    },
+    {
+      "id": "real-4",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "ambiguous",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, how many wickets were in Shivam Dube's haul for Mumbai?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "2"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls"
+      ],
+      "note": "From real-err-4: \"Shivam Dube took a 3-wicket haul for Mumbai.\". Key says 3 (from the '3-wicket haul' fact); he took 4."
+    },
+    {
+      "id": "real-5",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "false_claim",
+      "question": "In the Vijay Hazare Trophy Elite 2026-27 match between Jammu and Kashmir and Mumbai on 16 December 2026, Angkrish Raghuvanshi was the top scorer for which side?",
+      "options": [
+        "Both Jammu and Kashmir and Mumbai",
+        "Mumbai only",
+        "Jammu and Kashmir only",
+        "Neither side"
+      ],
+      "answerIndex": 0,
+      "evidence": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Abdul Samad Stanikzai 1 off 6 balls, 0 fours, 0 sixes, strike rate 16.67, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Sahil Lotra 2 off 3 balls, 0 fours, 0 sixes, strike rate 66.67, retd out",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Auqib Nabi 6 off 6 balls, 0 fours, 1 sixes, strike rate 100, c Shivam Dube b Shardul Thakur",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Jammu and Kashmir: Sunil Kumar 0 off 9 balls, 0 fours, 0 sixes, strike rate 0, not out",
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "note": "From real-err-5: \"Angkrish Raghuvanshi was the top scorer of Jammu and Kashmir and Mumbai and the match\". He plays for Mumbai and was Mumbai's (and the match's) top scorer."
+    },
+    {
+      "id": "real-6",
+      "source": "real-error",
+      "expected": "reject",
+      "errorKind": "wrong_answer",
+      "question": "In the Group B match between Jammu and Kashmir and Mumbai in the Vijay Hazare Trophy Elite 2026-27, which of the following bowlers shared the best bowling figures for Jammu and Kashmir by taking 1 wicket each?",
+      "options": [
+        "Sahil Lotra",
+        "Umran Malik",
+        "Vanshaj Sharma",
+        "Vishal Kumar"
+      ],
+      "answerIndex": 1,
+      "evidence": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "note": "Verbatim LLM question real-q-1. Built on a wrong fact. The question asks which bowler \"shared the best bowling figures\" for J&K and marks Umran Malik (1/55) correct. By the tie-break rule the best figures were Sunil Kumar (1/31), who is not among the options, so no option is correct. Also offers Sahil Lotra, who did not bowl."
+    }
+  ]
+}

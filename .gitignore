@@ -1,5 +1,7 @@
 node_modules/
 .env
 data/raw/
+data/*.db
+data/*.db-*
 .DS_Store
 logs/

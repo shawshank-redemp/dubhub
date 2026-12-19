@@ -1,5 +1,143 @@
 # NOTES
 
+## Phase 2: Verify (2026-12-19)
+
+**Goal:** no wrong or ambiguous question gets through, proven with numbers.
+**Status:** all three checks, SQLite storage, one retry, and an eval are built and measured.
+**The goal is not met yet.** The eval catches 16/17 errors with 0 false rejections, but a live run still stored
+2 wrong questions out of 19. Both are ranking or false-premise questions where the checker's own working
+spots the problem and its verdict ignores it. The proposed fix is below.
+
+### How to run
+
+```
+npm run eval                         # checks 1-2 on eval/golden.json (~66 LLM calls, ~5 min on the free tier)
+npm run eval -- <id> <id>            # only some items (quick experiments; saved as metrics/eval-subset-*)
+npm run generate -- <matchId>        # facts -> write -> check 1-3 -> store or reject (one retry)
+```
+New env vars (all optional): `LLM_CHECKER_MODEL` (defaults to `LLM_MODEL`), `EMBEDDING_MODEL`
+(default `gemini-embedding-001`), `LLM_MIN_INTERVAL_MS` (default 4000 = 15 calls/min), `DB_PATH` (default `data/trivia.db`).
+
+### Pipeline per fact
+
+```
+write question (LLM, temp 0.7)  -> also returns coreQuestion (the question without match context)
+check 1 format       (code)      4 options, all different (case/space-insensitive), answerIndex 0-3
+check 2 correctness  (LLM, temp 0, LLM_CHECKER_MODEL)   sees evidence lines + question + options,
+                                 NOT our answer and NOT the fact statement; must pick our index
+check 3 duplicate    (embeddings) coreQuestion + answer vs stored questions of the same match, cosine >= 0.92
+store in `questions`, or log the attempt in `rejected` (reason + checker explanation) and retry once.
+Duplicates are not retried: the same fact would give the same question again.
+```
+
+### Files
+
+| File | What it does |
+|---|---|
+| `src/pipeline/checks/format.ts` | Check 1. Takes `unknown` fields, so the eval can feed it broken items the schema would never let through. |
+| `src/pipeline/checks/correctness.ts` | Check 2. The reply schema puts `reason` first, so the model writes its working before it commits to an answer. |
+| `src/pipeline/checks/duplicate.ts` | Check 3: cosine similarity, the threshold, and what text gets embedded. |
+| `src/pipeline/processFact.ts` | One fact: write, run checks 1-3, store or reject, one retry. |
+| `src/db.ts` | SQLite (better-sqlite3): `questions` and `rejected` tables, plain portable SQL. Embeddings are Float32 BLOBs. |
+| `src/runId.ts` | Run id. Fact and question ids now include it, because the LLM numbers facts differently on every run. |
+| `src/cli/eval.ts` | `npm run eval`: report plus `metrics/eval-*.json`. |
+| `eval/golden.json` | 68 items: 51 good, 17 errors. Frozen; how it was built is described inside the file. |
+
+### Decisions and why
+
+1. **The checker never sees our answer or the fact.** If it saw our answer it could simply agree. If it saw the
+   fact it would inherit the fact's mistakes: the real errors are false facts with real evidence lines.
+2. **An API failure is never a verdict.** The first eval run counted 20 quota errors (HTTP 429) as "ambiguous". That
+   made 17 false rejections and 3 fake catches out of nothing. Now the client throws `LlmApiError` (API failed) or
+   `LlmReplyError` (the model replied with something unusable). `generate` stops on an API error. `eval` reports
+   API errors separately and leaves them out of every rate. A reply the checker cannot parse still rejects the
+   question, because unverified means not accepted.
+3. **Rate limits are handled.** The Gemini free tier allows 15 requests/min and asks for a ~55 s wait on a 429.
+   The SDK's own retries give up after a few seconds, so they are off. The client spaces calls 4 s apart and,
+   on a 429 or 5xx, waits as long as the provider asks (up to 4 tries). In these runs, 503s happened and were retried.
+4. **Duplicate check: what we embed matters more than the threshold.** See "Duplicate threshold" below.
+   The writer returns a `coreQuestion` without match context, and only questions of the same match are compared.
+5. **IDs now include a run id** (`<matchId>-<runId>-f<n>-q<attempt>`): "f3" means a different fact on every run.
+6. **The golden set is built from three kinds of items:** 16 LLM questions checked by hand (Phase 1), 35 questions
+   built by code from single scorecard rows (correct by construction), and 17 errors. The errors are 11 planted
+   (wrong key, two correct options, evidence that cannot settle it, false premise, duplicate options, bad index)
+   and 6 real model errors.
+7. **No test leakage.** One prompt draft used the golden set's own figures ("1/31 is better than 1/35") as its
+   example. It was swapped for general numbers (2/40 vs 2/44) before the reported run, and that subset result was discarded.
+
+### Measured: eval (checks 1-2 on eval/golden.json, gemini-2.5-flash)
+
+| checker prompt | errors caught | planted | real | false rejections | API errors | calls | in / out tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| v1 | 14/17 | 11/11 | 3/6 | 0/51 | 0 | 66 | 34,550 / 3,889 |
+| v2: write the full ranking with tie-break numbers first | **16/17** | 11/11 | 5/6 | **0/51** | 0 | 66 | 41,678 / 5,450 |
+
+Missed with v2: `real-2` ("three bowlers shared the best figures"). The checker writes the correct ranking
+(1/31 < 1/35 < 1/55) and then accepts "shared" anyway. Each number comes from one run; temperature 0 is not
+fully deterministic on Gemini, so ±1 between runs is plausible. 2 of 68 items (the format errors) are caught
+by code with no LLM call.
+
+### Measured: generate (match c01bee15, J&K vs Mumbai)
+
+| run | bank before | facts | accepted (1st try) | rejected | by reason | LLM calls | in / out | time |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| r…024447 (run 1) | 0 | 17 | 17 (17) | 0 | none | 35 | 26,811 / 8,970 | 142 s |
+| r…024709 (run 2, same match) | 17 | 17 | 2 (2) | 15 | duplicate 15 | 35 | 27,128 / 8,757 | 142 s |
+
+Each run also made 17 embedding calls. The time is mostly the 4 s pacing between calls.
+An earlier run (r…023926, metrics kept) used the first duplicate set-up (question+answer with match context, 0.9).
+It flagged 6 duplicates, and **all 6 were false**: "most sixes?" vs "Mumbai top scorer?" scored 0.93
+because both answers are Raghuvanshi. That database was reset.
+
+**Hand audit of everything stored (19 questions): 17 correct, 2 wrong. Both passed the checker.**
+- f6: "Which J&K bowler recorded the best bowling figures?" is keyed to Auqib Nabi (1/35). The best was
+  Sunil Kumar (1/31), who is not an option. The checker wrote "Sunil Kumar is not in the options… Auqib Nabi
+  has the best among the options" and passed it.
+- f3: "Who was the top scorer of Jammu and Kashmir and Mumbai and the match?" has a false premise. The checker wrote
+  "Shubham Khajuria is the top scorer of Jammu and Kashmir" and then passed Raghuvanshi.
+Both are in `eval/golden-real-errors.json` (real-q-2, real-q-3), but not yet in `eval/golden.json`.
+
+So the eval's 16/17 overstates live safety: the pass rate in run 1 was 100%, and 2 of those 17 were wrong.
+
+### Duplicate threshold
+
+Calibration data: the Phase 1 run (17 questions) and run r…023926 (18 questions) asked about mostly the same
+facts. I labelled the cross pairs by hand: 14 duplicates (same question, different words), 579 non-duplicates
+(2 borderline pairs left out). Both batches were embedded with each candidate text (`logs/dup-calibration*.json`):
+
+| embedded text | best threshold | duplicates caught | non-duplicates wrongly flagged |
+|---|---:|---:|---:|
+| full question + answer | 0.96 | 11/14 | 4/579 |
+| full question only | 0.96 | 10/14 | 6/579 ("highest" vs "lowest strike rate" = 0.97) |
+| match context removed, question only | 0.96 | 9/14 | 0/579 |
+| **match context removed, question + answer** | **0.92** | **12/14** | **0/579** |
+
+Why: the match context ("In the Vijay Hazare Trophy … between J&K and Mumbai") is shared by every question,
+so it dominates similarity: the same question with different context wording scored 0.89. Adding the answer
+keeps "highest" vs "lowest" apart. The calibration removed context with a regex that only knows this match;
+the pipeline instead has the writer return `coreQuestion`, which works for any match.
+
+Live check (run 2 = the same match again, real duplicates):
+- Rejected 15. 13 are clear rewordings at 0.95-1.00. One is borderline (0.922, "not out alongside Parkar" vs
+  "who remained not out in the chase"). One is arguably not a duplicate (0.931, "Mumbai top scorer?" vs
+  "century for Mumbai?", both Raghuvanshi).
+- Kept 2: "lowest strike rate" (0.911, a real duplicate, **missed**) and "top scorer of the match" (its nearest
+  question is the false-premise f3, so keeping it was fine).
+
+### Known problems and next step
+
+1. **The checker sees the problem and still passes the question** (f6, f3, real-2). Proposed fix: replace the single
+   verdict with structured fields that code combines:
+   `{ "premiseTrue": bool, "correctOptions": [indices], "reason": "..." }`, where code accepts only if
+   `premiseTrue && correctOptions == [ourIndex]`. The model then has to commit to each part separately, and the
+   "best among the options" escape is gone. Then add real-q-2 and real-q-3 to `eval/golden.json` and re-measure.
+2. **Ranking facts are the error source in every phase so far.** Computing leaderboards (best figures, top
+   scorer, best economy) in code and giving them to the extractor as lines would remove the error at its source.
+3. **Weak wrong options.** The toss question offered "Bengaluru" and "Draw". The checker only checks correctness,
+   not quality.
+4. **Duplicate edge cases:** a few same-answer, different-question pairs land near 0.92, so the threshold needs
+   re-checking on a second match.
+
 ## Phase 1: Generate (2026-12-19)
 
 **Goal:** a real finished cricket match goes in, and multiple-choice questions come out, printed to the console.
