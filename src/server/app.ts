@@ -1,13 +1,17 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { z } from "zod";
-import { allItems, answerStats, insertAnswer, type Db, type ItemRow } from "../db.js";
+import { allItems, insertAnswer, playtestStats, upsertPlayer, type Db, type ItemRow } from "../db.js";
+import { band } from "../difficultyBand.js";
 import { gradeLetters, LIVES, pattern, positions } from "./lifeline.js";
+import { renderStats } from "./statsPage.js";
 
 // The HTTP API.
 //   GET  /feed?difficulty=0-1&limit=1-50   mixed MCQ / Pair It / Lifeline, closest to the requested difficulty
 //   POST /lifeline/letter                  where one guessed letter appears in a Lifeline name
+//   POST /players                          first visit: did this anonymous player watch the match?
 //   POST /answers                          logs an answer; the SERVER decides if it is correct
-//   GET  /stats                            how many answers so far (for the demo footer)
+//   GET  /stats?key=<STATS_KEY>            private playtest page (404 without the right key)
 // The feed never contains answers: correctness is computed here, so the page cannot be trusted to grade itself.
 
 const FeedQuery = z.object({
@@ -17,9 +21,17 @@ const FeedQuery = z.object({
 
 const Letter = z.string().regex(/^\p{L}$/u, "one letter");
 
+const PlayerId = z.string().min(8).max(100); // random id from the browser's localStorage
+
+const PlayerBody = z.object({
+  playerId: PlayerId,
+  watched: z.enum(["yes", "highlights", "no"]),
+  matchName: z.string().min(1).max(200),
+});
+
 const AnswerBody = z.object({
   itemId: z.string().min(1),
-  sessionId: z.string().min(1).max(100),
+  playerId: PlayerId,
   timeMs: z.number().min(0).max(30 * 60 * 1000),
   choice: z.union([
     z.object({ answerIndex: z.number().int().min(0).max(3) }), // mcq
@@ -54,6 +66,13 @@ export async function createApp(db: Db): Promise<Hono> {
     return c.json({ positions: positions(lifelineAnswer(item), body.data.letter) });
   });
 
+  app.post("/players", async (c) => {
+    const body = PlayerBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: body.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, 400);
+    await upsertPlayer(db, { id: body.data.playerId, watched: body.data.watched, matchName: body.data.matchName });
+    return c.json({ ok: true });
+  });
+
   app.post("/answers", async (c) => {
     const body = AnswerBody.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: body.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, 400);
@@ -62,11 +81,21 @@ export async function createApp(db: Db): Promise<Hono> {
 
     const graded = grade(item, body.data.choice);
     if (!graded) return c.json({ error: `choice does not fit a ${item.type} item` }, 400);
-    const id = await insertAnswer(db, { itemId: item.id, sessionId: body.data.sessionId, choice: body.data.choice, correct: graded.correct, timeMs: body.data.timeMs });
+    const id = await insertAnswer(db, {
+      itemId: item.id, playerId: body.data.playerId, choice: body.data.choice, correct: graded.correct, timeMs: body.data.timeMs,
+      itemType: item.type, difficulty: item.difficulty, // kept with the answer: a later seed may change the item
+    });
     return c.json({ answerId: id, ...graded, answer: item.answer, explanation: item.explanation });
   });
 
-  app.get("/stats", async (c) => c.json(await answerStats(db)));
+  // Private: without STATS_KEY set, or with a wrong key, the page does not exist (404, not 401).
+  app.get("/stats", async (c) => {
+    if (!keyMatches(c.req.query("key"), process.env.STATS_KEY)) return c.notFound();
+    c.header("Cache-Control", "no-store");
+    c.header("X-Robots-Tag", "noindex");
+    c.header("Referrer-Policy", "no-referrer"); // the key is in the URL: never send it on as a referrer
+    return c.html(renderStats(await playtestStats(db)));
+  });
   return app;
 }
 
@@ -113,7 +142,7 @@ function publicItem(i: ItemRow) {
   const payload = i.type === "lifeline" ? { ...(i.payload as object), pattern: pattern(lifelineAnswer(i)), lives: LIVES } : i.payload;
   return {
     id: i.id, type: i.type, matchName: i.match_name, payload,
-    difficulty: i.difficulty, difficultyParts: { fame: d.fame, questionType: d.questionType, prominence: d.prominenceTier },
+    difficulty: i.difficulty, difficultyLabel: band(i.difficulty), difficultyParts: { fame: d.fame, questionType: d.questionType, prominence: d.prominenceTier },
   };
 }
 
@@ -132,3 +161,10 @@ function grade(item: ItemRow, choice: Choice): { correct: boolean; perPair?: boo
 }
 
 const lifelineAnswer = (item: ItemRow) => (item.answer as { answer: string }).answer;
+
+/** Constant-time compare (hashing first makes both sides the same length). */
+function keyMatches(given: string | undefined, secret: string | undefined): boolean {
+  if (!secret || !given) return false;
+  const h = (x: string) => createHash("sha256").update(x).digest();
+  return timingSafeEqual(h(given), h(secret));
+}

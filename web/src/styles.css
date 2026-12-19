@@ -16,6 +16,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
@@ -150,3 +151,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; }
 .progress { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* First-visit playtest question */
+.watched .hint { margin: 0 0 8px; }
+.watched .option { justify-content: center; font-weight: 600; }
+.watched .retry { color: var(--warn); margin: 10px 0 0; }
+.fineprint { color: var(--muted); font-size: 12px; text-align: center; margin: 14px 0 0; }

@@ -123,6 +123,57 @@ Tested in headless Chrome at 390x844 (`drive2.mjs`, scratch DB): 21/21 checks pa
   - the physical keyboard works.
 - No console errors or warnings.
 
+### Playtest setup
+1. **First visit asks one question:** "Did you watch India vs Sri Lanka, 2nd ODI?" (Yes / Highlights
+   only / No).
+   - It is saved with an anonymous player id: a random UUID in localStorage. It is the same id the
+     demo already sent as `sessionId`, so earlier testers keep theirs.
+   - The answer goes to a new `players` table via `POST /players`. Every answer carries the player id
+     in `answers.session_id`.
+   - The page remembers the choice only after the server has saved it. If saving fails, the next
+     visit asks again.
+2. **Private stats page:** `/stats?key=<STATS_KEY>`. It is HTML rendered on the server.
+   - Without `STATS_KEY` set, or with a wrong key, the page returns 404. The key is compared in
+     constant time.
+   - Headers: `no-store`, `noindex`, and `no-referrer`, so the key in the URL is never passed on.
+   - It shows:
+     - players: those who answered the first screen, and those who answered an item;
+     - correct % overall, by watched group, by format, and by difficulty label (real vs predicted);
+     - predicted vs real, measured per item, counting only items with 3+ answers: share in the same
+       Easy/Medium/Hard band, mean |predicted − real|, and Pearson r (3+ items).
+   - "Real difficulty" = 1 − the item's correct rate, the same scale as the prediction.
+   - The bands are defined once, in `src/difficultyBand.ts`. The feed now sends `difficultyLabel`
+     from the server, so the badge and the stats cannot disagree.
+3. **Redeploys never delete answers:**
+   - The seed upserts and deletes rows only in `items`. Nothing in the code deletes or rewrites
+     `answers`.
+   - Schema changes only add (`CREATE ... IF NOT EXISTS`, `ADD COLUMN` when missing). They run on
+     every start, so the live Turso table (9 answers in the old shape) is migrated in place.
+   - Each answer now stores its item's format and predicted difficulty when it is made. Removing or
+     re-rating an item in a later seed does not change past stats. Old answers are backfilled from
+     `items` while the item still exists.
+   - On Render (`RENDER` is set) the server and the seed refuse to run unless `DB_TARGET=turso`. A
+     missing env var can no longer send answers to the container's throwaway disk.
+
+Tested on a copy of a database in the old answers shape (5 answers):
+- the migration added both columns and backfilled 5/5;
+- redeploy 1 seeded without the 4 answered items (29 → 25 items): still 5 answers, same ids, format
+  and difficulty kept;
+- redeploy 2 used the full seed: still 5 answers;
+- with `RENDER=true` and `DB_TARGET=local`, the server and the seed both exit with the error and
+  create no file.
+
+Browser at 390x844 (`drive3.mjs`): 27/27 checks.
+- First visit: the question shows, with no feed, tabs or footer behind it.
+- After choosing, the feed starts. A reload does not ask again and keeps the same id. A new player
+  is asked.
+- Players are stored with watched = highlights / no. All 5 answers carry the player id, format and
+  difficulty.
+- `/stats`: 404 with no key or a wrong key; 200 with the key.
+- All sections render. No horizontal overflow: the item table was reworked after the first screenshot
+  cut off its right-hand columns.
+- No console errors.
+
 ### Calls and tokens per match: baseline (unbatched, before)
 - J&K vs Mumbai (`metrics/generate-r20261219-031936.json`, complete run, 19 facts):
   - 39 LLM calls (1 extract + 19 write + 19 check), in=24,817, out=4,856;

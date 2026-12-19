@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchFeed, postAnswer, type Choice, type Graded, type Item } from "./api";
+import { fetchFeed, postAnswer, postWatched, storedWatched, type Choice, type Graded, type Item, type Watched } from "./api";
 import { Lifeline, Mcq, PairIt } from "./cards";
 
 const LEVELS: { label: string; value: number | null }[] = [
@@ -15,6 +15,7 @@ export function App() {
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Record<string, Graded>>({});
   const [error, setError] = useState<string | null>(null);
+  const [watched, setWatched] = useState<Watched | null>(storedWatched);
   const shownAt = useRef(Date.now());
 
   useEffect(() => {
@@ -26,11 +27,13 @@ export function App() {
 
   useEffect(() => {
     shownAt.current = Date.now();
-  }, [index, items]);
+  }, [index, items, watched]);
 
-  const item = items[index];
+  // First visit: one question before the feed. The match is the one most items in the feed are from.
+  const asking = watched === null;
+  const item = asking ? undefined : items[index];
   const answered = item ? results[item.id] : undefined;
-  const done = items.length > 0 && index >= items.length;
+  const done = !asking && items.length > 0 && index >= items.length;
   const score = Object.values(results).filter((r) => r.correct).length;
 
   const next = useCallback(() => setIndex((i) => Math.min(i + 1, items.length)), [items.length]);
@@ -58,7 +61,7 @@ export function App() {
         <div className="brand">
           fresh<span>trivia</span>
         </div>
-        <div className="levels" role="tablist" aria-label="Difficulty">
+        <div className="levels" role="tablist" aria-label="Difficulty" hidden={asking}>
           {LEVELS.map((l) => (
             <button key={l.label} role="tab" aria-selected={level === l.value} className={level === l.value ? "chip on" : "chip"} onClick={() => setLevel(l.value)}>
               {l.label}
@@ -77,6 +80,7 @@ export function App() {
       >
         {error && <div className="card note">Something went wrong: {error}</div>}
         {!error && items.length === 0 && <div className="card note">Loading…</div>}
+        {asking && items.length > 0 && <WatchedScreen matchName={mainMatch(items)} onDone={setWatched} />}
         {item && (
           <article className="card" key={item.id}>
             <div className="card-head">
@@ -122,10 +126,11 @@ export function App() {
   );
 }
 
-/** Easy / Medium / Hard for players; the number and its parts stay in the tooltip. Bands match the level tabs (0.2 / 0.5 / 0.8). */
+/** Easy / Medium / Hard from the server (one definition, shared with the stats page); the number and its parts stay in the tooltip. */
 function DifficultyBadge({ item }: { item: Item }) {
   const d = item.difficulty;
-  const [tone, label] = d < 0.35 ? ["easy", "Easy"] : d < 0.65 ? ["mid", "Medium"] : ["hard", "Hard"];
+  const label = item.difficultyLabel;
+  const tone = label === "Easy" ? "easy" : label === "Medium" ? "mid" : "hard";
   const p = item.difficultyParts;
   const title = `Predicted difficulty ${d.toFixed(2)}: player fame ${p.fame}/5, ${p.questionType.replace("_", " ")}, ${p.prominence.replace("_", " ")} match`;
   return (
@@ -133,4 +138,48 @@ function DifficultyBadge({ item }: { item: Item }) {
       {label}
     </span>
   );
+}
+
+const WATCH_OPTIONS: { value: Watched; label: string }[] = [
+  { value: "yes", label: "Yes" },
+  { value: "highlights", label: "Highlights only" },
+  { value: "no", label: "No" },
+];
+
+function WatchedScreen({ matchName, onDone }: { matchName: string; onDone: (w: Watched) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const choose = async (w: Watched) => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await postWatched(w, matchName);
+      onDone(w);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <article className="card watched">
+      <p className="hint">Before you play</p>
+      <h1 className="question">Did you watch {matchName}?</h1>
+      <div className="options">
+        {WATCH_OPTIONS.map((o) => (
+          <button key={o.value} className="option" disabled={busy} onClick={() => choose(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {failed && <p className="hint retry">Could not save that. Tap again.</p>}
+      <p className="fineprint">Anonymous: we store a random id and your answers, nothing else.</p>
+    </article>
+  );
+}
+
+function mainMatch(items: Item[]): string {
+  const counts = new Map<string, number>();
+  for (const i of items) counts.set(i.matchName, (counts.get(i.matchName) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]![0];
 }

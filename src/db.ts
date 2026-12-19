@@ -3,6 +3,7 @@ import path from "node:path";
 import { createClient, type Client, type InStatement } from "@libsql/client";
 import type { RejectReason, Question, Fact } from "./schemas.js";
 import type { Stored } from "./pipeline/checks/duplicate.js";
+import { BAND_EDGES } from "./difficultyBand.js";
 
 // SQLite storage through libSQL (@libsql/client): a local file in development, Turso (hosted libSQL)
 // in production. Same SQL and schema for both. Plain SQL with portable types (TEXT, INTEGER, REAL,
@@ -82,17 +83,48 @@ CREATE TABLE IF NOT EXISTS items (
 );
 CREATE INDEX IF NOT EXISTS items_difficulty ON items (difficulty);
 
+-- Answers are a log: nothing in the code deletes or rewrites them (the seed touches only items).
 CREATE TABLE IF NOT EXISTS answers (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   item_id          TEXT NOT NULL,
-  session_id       TEXT NOT NULL,
+  session_id       TEXT NOT NULL,              -- the anonymous player id (players.id)
   choice_json      TEXT NOT NULL,
   correct          INTEGER NOT NULL,
   time_ms          INTEGER NOT NULL,
-  created_at       TEXT NOT NULL
+  created_at       TEXT NOT NULL,
+  item_type        TEXT,                       -- copied from the item when answered, so stats survive
+  difficulty       REAL                        --   a later seed removing or re-rating the item
 );
 CREATE INDEX IF NOT EXISTS answers_item ON answers (item_id);
+CREATE INDEX IF NOT EXISTS answers_session ON answers (session_id);
+
+-- Playtest: one row per anonymous player (a random id kept in the browser's localStorage; nothing personal).
+CREATE TABLE IF NOT EXISTS players (
+  id               TEXT PRIMARY KEY,
+  watched          TEXT NOT NULL CHECK (watched IN ('yes', 'highlights', 'no')),
+  match_name       TEXT NOT NULL,              -- the match the question was about
+  created_at       TEXT NOT NULL
+);
 `;
+
+// Columns added after the first deploy. Migrations only ADD (never drop or rewrite), so running them
+// on every start is safe and an existing production database keeps every row.
+const ADDED_COLUMNS: { table: string; column: string; type: string }[] = [
+  { table: "answers", column: "item_type", type: "TEXT" },
+  { table: "answers", column: "difficulty", type: "REAL" },
+];
+
+async function migrate(db: Db): Promise<void> {
+  for (const { table, column, type } of ADDED_COLUMNS) {
+    const cols = (await db.execute(`PRAGMA table_info(${table})`)).rows.map((r) => String(r.name));
+    if (!cols.includes(column)) await db.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+  // Answers logged before item_type existed: fill it from the item, if the item is still there.
+  await db.execute(`UPDATE answers SET
+      item_type = (SELECT type FROM items WHERE items.id = answers.item_id),
+      difficulty = (SELECT difficulty FROM items WHERE items.id = answers.item_id)
+    WHERE item_type IS NULL AND item_id IN (SELECT id FROM items)`);
+}
 
 export type Db = Client;
 
@@ -108,6 +140,8 @@ export function dbLabel(): string {
 }
 
 export async function openDb(file = DB_PATH): Promise<Db> {
+  // On Render the disk is thrown away on every deploy: a local file there would lose every answer.
+  if (process.env.RENDER && dbTarget() !== "turso") throw new Error("On Render, set DB_TARGET=turso: a local database file would be lost on every redeploy");
   let db: Client;
   if (dbTarget() === "turso") {
     const url = process.env.TURSO_DATABASE_URL, authToken = process.env.TURSO_AUTH_TOKEN;
@@ -119,6 +153,7 @@ export async function openDb(file = DB_PATH): Promise<Db> {
     await db.execute("PRAGMA journal_mode = WAL");
   }
   await db.executeMultiple(SCHEMA);
+  await migrate(db);
   return db;
 }
 
@@ -232,15 +267,71 @@ export async function allItems(db: Db): Promise<ItemRow[]> {
   }));
 }
 
-export async function insertAnswer(db: Db, a: { itemId: string; sessionId: string; choice: unknown; correct: boolean; timeMs: number }): Promise<number> {
+export async function insertAnswer(
+  db: Db,
+  a: { itemId: string; playerId: string; choice: unknown; correct: boolean; timeMs: number; itemType: string; difficulty: number },
+): Promise<number> {
   const rs = await db.execute({
-    sql: `INSERT INTO answers (item_id, session_id, choice_json, correct, time_ms, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-    args: [a.itemId, a.sessionId, JSON.stringify(a.choice), a.correct ? 1 : 0, Math.round(a.timeMs), now()],
+    sql: `INSERT INTO answers (item_id, session_id, choice_json, correct, time_ms, created_at, item_type, difficulty) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [a.itemId, a.playerId, JSON.stringify(a.choice), a.correct ? 1 : 0, Math.round(a.timeMs), now(), a.itemType, a.difficulty],
   });
   return Number(rs.lastInsertRowid);
 }
 
-export async function answerStats(db: Db): Promise<{ answers: number; sessions: number; correctRate: number | null }> {
-  const r = (await db.execute(`SELECT COUNT(*) n, COUNT(DISTINCT session_id) s, AVG(correct) c FROM answers`)).rows[0]!;
-  return { answers: Number(r.n), sessions: Number(r.s), correctRate: r.c === null ? null : Number(r.c) };
+/** First-visit answer. Upsert: answering again (e.g. after clearing the page) keeps one row per player. */
+export async function upsertPlayer(db: Db, p: { id: string; watched: "yes" | "highlights" | "no"; matchName: string }): Promise<void> {
+  await db.execute({
+    sql: `INSERT INTO players (id, watched, match_name, created_at) VALUES (?, ?, ?, ?)
+          ON CONFLICT (id) DO UPDATE SET watched = excluded.watched, match_name = excluded.match_name`,
+    args: [p.id, p.watched, p.matchName, now()],
+  });
+}
+
+// ── Playtest stats (the private /stats page). Plain GROUP BY queries; portable to Postgres. ──
+
+export type Group = { group: string; players: number; answers: number; correct: number | null; predicted?: number | null };
+export type ItemResult = { itemId: string; itemType: string; text: string | null; predicted: number; answers: number; correct: number };
+export type PlaytestStats = {
+  playersAsked: number; playersAnswering: number; answers: number; correct: number | null;
+  byWatched: Group[]; byFormat: Group[]; byBand: Group[]; items: ItemResult[];
+};
+
+const BAND_SQL = `CASE WHEN a.difficulty IS NULL THEN 'unknown' WHEN a.difficulty < ${BAND_EDGES.medium} THEN 'Easy'
+  WHEN a.difficulty < ${BAND_EDGES.hard} THEN 'Medium' ELSE 'Hard' END`;
+
+export async function playtestStats(db: Db): Promise<PlaytestStats> {
+  const one = async (sql: string) => (await db.execute(sql)).rows[0]!;
+  const groups = async (key: string, extra = "") =>
+    (await db.execute(`SELECT ${key} AS g, COUNT(DISTINCT a.session_id) AS p, COUNT(*) AS n, AVG(a.correct) AS c${extra}
+      FROM answers a LEFT JOIN players pl ON pl.id = a.session_id GROUP BY g ORDER BY n DESC`)).rows.map((r: any) => ({
+      group: String(r.g), players: Number(r.p), answers: Number(r.n), correct: r.c === null ? null : Number(r.c),
+      ...(extra ? { predicted: r.d === null ? null : Number(r.d) } : {}),
+    }));
+  const totals = await one(`SELECT COUNT(*) n, COUNT(DISTINCT session_id) p, AVG(correct) c FROM answers`);
+  const asked = await one(`SELECT COUNT(*) n FROM players`);
+  // Players who answered the first screen but have not answered an item yet still count in their group.
+  const byWatched = await groups(`COALESCE(pl.watched, 'not asked')`);
+  for (const r of (await db.execute(`SELECT watched g, COUNT(*) n FROM players WHERE id NOT IN (SELECT session_id FROM answers) GROUP BY watched`)).rows) {
+    const g = byWatched.find((x) => x.group === r.g);
+    if (g) g.players += Number(r.n);
+    else byWatched.push({ group: String(r.g), players: Number(r.n), answers: 0, correct: null });
+  }
+  const items = (await db.execute(`SELECT a.item_id id, MAX(a.item_type) t, AVG(a.difficulty) d, COUNT(*) n, AVG(a.correct) c,
+      MAX(i.payload_json) payload FROM answers a LEFT JOIN items i ON i.id = a.item_id
+      WHERE a.difficulty IS NOT NULL GROUP BY a.item_id ORDER BY n DESC, a.item_id`)).rows.map((r: any) => ({
+    itemId: String(r.id), itemType: String(r.t), predicted: Number(r.d), answers: Number(r.n), correct: Number(r.c),
+    text: r.payload ? itemText(JSON.parse(r.payload)) : null,
+  }));
+  return {
+    playersAsked: Number(asked.n), playersAnswering: Number(totals.p), answers: Number(totals.n),
+    correct: totals.c === null ? null : Number(totals.c),
+    byWatched,
+    byFormat: await groups(`COALESCE(a.item_type, 'unknown')`),
+    byBand: await groups(BAND_SQL, `, AVG(a.difficulty) AS d`),
+    items,
+  };
+}
+
+function itemText(p: { question?: string; clue?: string; title?: string }): string | null {
+  return p.question ?? p.clue ?? p.title ?? null;
 }
