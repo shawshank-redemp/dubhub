@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { openDb, storedForDuplicateCheck } from "../db.js";
 import { getScorecard } from "../ingest/cricket.js";
-import { parseScorecard, playersByTeam, scorecardToText } from "../ingest/scorecard.js";
+import { parseScorecard, playersByTeam, roster, scorecardToText } from "../ingest/scorecard.js";
+import { poolsFrom } from "../pipeline/checks/options.js";
 import { checkerModel, getUsage } from "../llm/client.js";
 import { DUPLICATE_THRESHOLD } from "../pipeline/checks/duplicate.js";
 import { extractFacts } from "../pipeline/extractFacts.js";
@@ -27,6 +28,7 @@ const db = openDb();
 const sc = parseScorecard(await getScorecard(matchId));
 const card = scorecardToText(sc);
 const ctx = { header: card.header, players: playersByTeam(sc) };
+const pools = poolsFrom(roster(sc));
 console.log(`\n${card.header}\nResult: ${sc.status}\nRun: ${runId}   checker model: ${checkerModel()}\n`);
 
 const { facts, rejected: snippetRejects, overLimit } = await extractFacts(matchId, card, runId);
@@ -36,17 +38,18 @@ for (const r of snippetRejects) console.log(`FACT SKIPPED (${r.why}): ${r.statem
 const stored = storedForDuplicateCheck(db, matchId);
 const storedBefore = stored.length;
 const outcomes: FactOutcome[] = [];
-for (const fact of facts) outcomes.push(await processFact(fact, ctx, db, stored, runId));
+for (const fact of facts) outcomes.push(await processFact(fact, ctx, pools, db, stored, runId));
 
 // 3. Print accepted questions and every rejected attempt.
 const letter = (i: number) => String.fromCharCode(65 + i);
 let n = 0;
 for (const o of outcomes) {
   const tag = o.fact.id.split("-").at(-1);
-  for (const a of o.attempts.filter((a) => a.outcome !== "accepted")) {
+  for (const a of o.attempts.filter((a) => a.outcome !== "accepted" && a.outcome !== "lifeline_only")) {
     console.log(`\n✗ [${tag} attempt ${a.attempt}] ${a.outcome.toUpperCase()}: ${a.question?.question ?? "(no question)"}`);
     console.log(`   ${a.explanation}`);
   }
+  if (o.lifelineOnly) console.log(`\n→ [${tag}] Lifeline only (two-way answer): ${o.fact.statement}`);
   if (!o.accepted) continue;
   const q = o.accepted;
   console.log(`\n${++n}. ${q.question}${q.id.endsWith("-q2") ? "   (passed on retry)" : ""}`);
@@ -73,7 +76,9 @@ const accepted = outcomes.filter((o) => o.accepted);
 const firstTry = outcomes.filter((o) => o.attempts[0]?.outcome === "accepted").length;
 const byReason = (attempts: typeof allAttempts) =>
   Object.fromEntries(RejectReason.options.map((r) => [r, attempts.filter((a) => a.outcome === r).length]));
-const finalRejects = outcomes.filter((o) => !o.accepted).map((o) => o.attempts.at(-1)!);
+const finalRejects = outcomes.filter((o) => !o.accepted && !o.lifelineOnly).map((o) => o.attempts.at(-1)!);
+const lifelineOnly = outcomes.filter((o) => o.lifelineOnly).length;
+const verified = outcomes.filter((o) => o.verified).length;
 const u = getUsage();
 const pct = (a: number, b: number) => (b === 0 ? "n/a" : `${((100 * a) / b).toFixed(0)}%`);
 
@@ -87,6 +92,8 @@ const totals = {
   acceptedFirstTry: firstTry,
   acceptedOnRetry: accepted.length - firstTry,
   accepted: accepted.length,
+  lifelineOnly,
+  factsVerified: verified,
   rejectedFinal: finalRejects.length,
   passRateFirstTry: facts.length ? firstTry / facts.length : null,
   passRateFinal: facts.length ? accepted.length / facts.length : null,
@@ -104,6 +111,8 @@ await writeFile(`logs/generate/${matchId}-${runId}.json`, JSON.stringify({ total
 console.log(`\n──────── totals ────────`);
 console.log(`Facts:              ${facts.length} kept of ${totals.factsProposed} proposed (snippet not found: ${totals.snippetNotFound}, ranking without RANK line: ${totals.rankingWithoutRankLine})`);
 console.log(`Accepted:           ${accepted.length} of ${facts.length} facts (${pct(accepted.length, facts.length)})  first try: ${firstTry} (${pct(firstTry, facts.length)})  on retry: ${totals.acceptedOnRetry}`);
+console.log(`Lifeline only:      ${lifelineOnly} (two-way answers, verified, not served as MCQ)`);
+console.log(`Facts verified:     ${verified} of ${facts.length} (usable for Pair It / Lifeline)`);
 console.log(`Rejected (final):   ${finalRejects.length}  ${JSON.stringify(totals.rejectsByReasonFinal)}`);
 console.log(`Rejects, all tries: ${JSON.stringify(totals.rejectsByReasonAllAttempts)}  (${allAttempts.length} attempts)`);
 console.log(`Bank (this match):  ${storedBefore} questions before, ${storedBefore + accepted.length} after`);

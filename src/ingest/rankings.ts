@@ -1,4 +1,4 @@
-import type { Scorecard } from "./scorecard.js";
+import type { Scorecard, Side } from "./scorecard.js";
 
 // Rankings computed in code from the parsed scorecard, emitted as "RANK ..." text lines.
 // Why: every wrong fact and every wrong stored question so far was a ranking the LLM got wrong
@@ -19,12 +19,11 @@ const MIN_BALLS_FACED = 10;
 type Bat = { team: string; name: string; runs: number; balls: number; sixes: number; sr: number };
 type Bowl = { team: string; name: string; runs: number; balls: number; wickets: number; eco: number };
 
-export function rankingLines(sc: Scorecard, canonicalTeam: (raw: string) => string): string[] {
+export function rankingLines(sc: Scorecard, sides: Side[]): string[] {
   const bats: Bat[] = [];
   const bowls: Bowl[] = [];
-  for (const inn of sc.scorecard) {
-    const batting = canonicalTeam(inn.inning.replace(/\s+Inning\s+\d+$/i, ""));
-    const bowling = sc.teams.find((t) => t !== batting) ?? "unknown";
+  for (const [i, inn] of sc.scorecard.entries()) {
+    const { batting, bowling } = sides[i]!;
     for (const b of inn.batting) bats.push({ team: batting, name: b.batsman.name, runs: b.r, balls: b.b, sixes: b["6s"], sr: b.sr });
     for (const w of inn.bowling) bowls.push({ team: bowling, name: w.bowler.name, runs: w.r, balls: oversToBalls(w.o), wickets: w.w, eco: w.eco });
   }

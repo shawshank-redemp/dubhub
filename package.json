@@ -10,22 +10,35 @@
     "matches": "tsx src/cli/matches.ts",
     "fetch": "tsx src/cli/fetch.ts",
     "generate": "tsx src/cli/generate.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "llm:check": "tsx src/cli/llmCheck.ts",
     "facts": "tsx src/cli/facts.ts",
     "question:check": "tsx src/cli/questionCheck.ts",
-    "eval": "tsx src/cli/eval.ts"
+    "eval": "tsx src/cli/eval.ts",
+    "build:items": "tsx src/cli/buildItems.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "serve": "tsx src/server/main.ts",
+    "start": "tsx src/server/main.ts"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.13",
     "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
+    "hono": "^5.0.3",
     "openai": "^7.79.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   }
 }

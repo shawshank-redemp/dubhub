@@ -1,5 +1,158 @@
 # NOTES
 
+## Phase 3: Score and serve (2026-12-19)
+
+Goal: a live demo link for dubdub. Mixed feed (MCQ + Pair It + Lifeline), each item with an
+explainable difficulty, answers logged and kept across restarts.
+
+**Status:** everything is built and runs locally and in Docker. Two parts are still open:
+- **Deploy.** It waits for `railway login`, which needs a browser.
+- **Data.** 2 of the 3 planned matches are in the bank, and both are incomplete. The cause is the
+  Gemini free-tier quota (see "Quota" below).
+
+### How to run
+```
+npm run generate -- <matchId>      # facts -> MCQs (checks 1-3 + option check), as before
+npm run build:items                # MCQ/Pair It/Lifeline items + difficulty -> data/seed/items.json + metrics/items-*.json
+npm run build && npm start         # API + demo page on :8787 (DB_PATH, SEED_PATH, PORT)
+npm run dev:web                    # Vite dev server, proxies the API to :8787
+```
+
+### What was built
+1. **Option check** (`checks/options.ts`, code). The writer now states its `answerRole`, and every
+   option must fit that role:
+   - bowler: the option must have bowled in this match;
+   - batter: the option must have batted;
+   - fielder: any player in the match.
+
+   Failures are rejected as `bad_options`. Questions with only two possible answers (toss, winner,
+   bat/bowl) skip the MCQ and become Lifeline-only facts (`facts.outcome = lifeline_only`).
+2. **Difficulty** (`pipeline/difficulty.ts`). One LLM call per item rates `fame` (1-5, for a casual
+   Indian fan) and `questionType`. Code adds match prominence and combines them:
+   `score = 0.5*(5-fame)/4 + 0.3*type + 0.2*(1-prominence)`.
+   - type: result_level 0, specific_stat 0.5, dismissal_detail 1.
+   - prominence: IPL or full-member men's international 1, women's international 0.7, franchise 0.6,
+     associate 0.4, domestic or youth 0.3. Prominence is decided by rules on the match name, not by the LLM.
+   - Every part is stored (`items.difficulty_json`), and the badge tooltip shows them.
+   - The old memory panel was dropped: no model can know a match from this week.
+3. **Pair It** (`pipeline/buildItems.ts`, code only, no LLM).
+   - Pairs come from the BAT/BOWL line that is the evidence of a verified fact. Only notable stats
+     are used: 20+ runs, or 1+ wickets.
+   - Checks: 4 different players, 4 different stat values, every pair carries its factId.
+4. **Lifeline** (code).
+   - The answer is the first player named in a verified fact, or the team if no player is named.
+   - The clue is the fact with the name replaced by "this player"/"this team".
+   - Only notable facts are used (ranking, result, toss, total, 30+ runs or 2+ wickets).
+   - Leak check: no part of the answer's name may remain in the clue.
+5. **API** (`server/app.ts`, Hono).
+   - `GET /feed?difficulty=&limit=` returns items closest to the target difficulty, interleaved by
+     format. Answers are never in the feed.
+   - `POST /answers` is graded on the server and logs item, session, choice, correct and time. It
+     returns the answer and an explanation.
+   - Also `/stats` and `/health`.
+6. **Demo page** (`web/`, Vite + React).
+   - Dark, one card per screen, swipe left / arrow key / Next.
+   - Difficulty chips (Mixed, Easy, Medium, Hard) and a corner badge with the score.
+   - No photos and no copied layouts.
+7. **Server** (`server/main.ts`) serves the API and the built page from one process. On start the
+   items table is made equal to `data/seed/items.json`. Answers are never touched.
+
+### Decisions and why
+- **Lifeline asks the player to commit first** ("No idea" or "I've got it"), then the server reveals
+  the answer. The feed has no answers, so a "reveal" button alone had nothing to show. It also makes
+  the self-report an answer we can log.
+- **Notable-only feed.** The bank keeps every verified question, but the feed skips trivia nobody
+  could know, such as "who was not out on 0 off 0 balls". This removed 3 MCQs and 3 Lifelines.
+  Same rule for all three formats.
+- **Stale items are deleted.** Before this, a rebuild only upserted, so an item that was filtered out
+  stayed in the bank and in the seed. Now `build:items` replaces each match's item set, and the
+  server makes its items equal to the seed.
+- **Deploy target: Railway** (one Docker service with a volume at `/data`, `DB_PATH=/data/trivia.db`).
+  - It is the simplest free option where answers survive restarts. SQLite stays as is, and it is one
+    service for the API and the page.
+  - Render's free tier has no persistent disk, so answers would be lost on every restart.
+  - Cloudflare Workers + D1 would mean rewriting the DB layer.
+  - Cost: Railway's free plan has about $1/month of credit after the trial. That is enough for one
+    small idle service.
+- **Separate, smaller model for difficulty** (`LLM_DIFFICULTY_MODEL`, used here: `gemini-3.1-flash-lite`).
+  The rating is low-stakes: it never rejects anything and only orders the feed. Writer and checker were
+  NOT moved to a lighter model, because that would change what "verified" means without an eval.
+
+### Quota (the main blocker this phase)
+The Gemini free tier allows **20 requests per day per model**:
+`generate_content_free_tier_requests, limit: 20`. One match needs about 75 calls (1 extraction, then
+about 3 per fact). So a full match does not fit into one model's daily free quota.
+- Match 1 ran on `gemini-2.5-flash` until a 429 asked us to wait 15,620 s. That run was killed by hand.
+- Match 2 ran on `gemini-3-flash-preview` until it hit its own limit at fact 11.
+- The client used to sleep for as long as the provider asked. It now **fails fast if the provider asks
+  for more than 120 s** (`MAX_WAIT_MS`), instead of hanging for 4 hours.
+- Fix options:
+  1. A paid Gemini key. At list prices the whole run costs well under $1.
+  2. A Groq key for some stages (CLAUDE.md already plans Groq).
+  3. Wait and run about 20 calls a day.
+
+### Measured
+Bank snapshot: `metrics/items-20261219-040410.json`. The partial generate runs wrote no metrics of
+their own, so these numbers come from the DB.
+
+| match | model (writer + checker) | facts processed | MCQ stored | Lifeline-only | rejected |
+|---|---|---:|---:|---:|---|
+| India vs Sri Lanka, 2nd ODI (men's intl) | gemini-2.5-flash | 23 (run cut short) | 21 | 1 | 1 `bad_options` (after 1 retry) |
+| SA Women vs India Women, 1st ODI | gemini-3-flash-preview | 10 (quota at fact 11) | 8 | 2 | 0 |
+| J&K vs Mumbai (domestic) | - | not run (quota) | - | - | - |
+
+- **Option check:** 2 of 34 writer attempts failed it, both on the same fact. The writer offered
+  "Charith Asalanka", who did not bat, as a wrong option for "top scorer for Sri Lanka". The retry
+  made the same mistake, so the fact was rejected. Without this check, that option was a free
+  elimination for any fan who knew the XI.
+- **Correctness check:** passed all 32 questions that reached it (29 MCQs and 3 two-way questions,
+  which became Lifeline-only). I checked the 29 MCQs by hand, match 1 against the raw scorecard rows
+  and match 2 against its RANK/BAT lines, and found no wrong answer key.
+- **Items** (after the notable filter): **44 = 26 MCQ, 1 Pair It, 17 Lifeline.**
+  - Pair It: only 1 set, because 2 short matches give 5 notable verified BAT/BOWL lines. The rest are
+    left over: you need 4 to make a set.
+- **Difficulty spread:** 0.00-0.20: 21, 0.20-0.40: 15, 0.40-0.60: 8, 0.60-1.00: **0**. Min 0.00, max
+  0.59, mean 0.22.
+  - It is easy-heavy because both matches are high-prominence (the prominence term adds 0 for India vs
+    Sri Lanka) and most players are famous (fame 4-5 on 36 of 44 items).
+  - The domestic match would add the hard end (+0.14 from prominence alone).
+  - The "Hard" chip currently returns the hardest items that exist (about 0.5).
+- **Difficulty cost:** 45 calls, in=15,515, out=2,357 tokens (flash-lite). A rebuild with no changes
+  makes **0 calls**: an item's rating is reused when its text has not changed.
+- **API tests** (local and in Docker):
+  - every format graded right and wrong; Pair It returns per-pair results;
+  - a wrong choice type gives 400, an unknown item 404, a bad body 400 with field errors;
+  - the feed JSON contains no answer fields;
+  - answers survived a server restart, and a **new container on the same Docker volume**.
+- **Page:** checked at 390 px (phone) by driving headless Chrome: MCQ, Pair It (2 pairs swapped on
+  purpose, shown as wrong) and Lifeline (reveal after commit).
+
+### Items I think are wrong or weak
+- The rater labelled "Who remained not out with 0 runs?" as `result_level`. It is now out of the feed
+  (notable filter), but it shows the rater is noisy. One call per item, with no second opinion.
+- Rater reasons call the match "hypothetical" or "future", because the model's knowledge ends before
+  2026. This has no effect on the score.
+- Match 2's facts were extracted by `gemini-3-flash-preview`. Their statements copy the RANK line
+  format, so its Lifeline clues read terse: "Top scorer of the match: this player (India Women), 110
+  runs". They are correct.
+- Bare-stat Lifelines ("This player scored 52 off 50 balls.") depend on the match name shown on the
+  card for context.
+
+### Files (new or changed in Phase 3)
+- `src/pipeline/checks/options.ts`: role-based option check, two-way detection.
+- `src/pipeline/difficulty.ts`: rating prompt, prominence tiers, weighted formula.
+- `src/pipeline/buildItems.ts`: MCQ, Pair It and Lifeline items from verified facts, with their checks.
+- `src/cli/buildItems.ts`: builds every match, reuses unchanged ratings, writes the seed and metrics.
+- `src/server/app.ts`: feed, answers (graded on the server), stats.
+- `src/server/main.ts`: seed sync, static page, port.
+- `src/db.ts`: tables `facts`, `items`, `answers` and their queries.
+- `src/ingest/scorecard.ts`: `inningsSides` (handles mangled innings labels such as
+  "South Africa Women,India Women Inning 1"), `roster`.
+- `web/`: the demo page.
+- `Dockerfile`, `.dockerignore`, `railway.json`: deploy.
+- `src/llm/client.ts`: fail-fast on long provider waits; `difficultyModel()`.
+
+
 ## Phase 2, part 2: structured checker + code-computed rankings (2026-12-19)
 
 **Result:** on a fresh bank, 19/19 stored questions are correct (checked by hand), compared with 17/19 before.

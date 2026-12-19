@@ -1,0 +1,9 @@
+node_modules
+.env
+data/raw
+data/*.db
+data/*.db-*
+logs
+metrics
+web/dist
+.DS_Store

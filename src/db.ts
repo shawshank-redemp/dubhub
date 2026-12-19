@@ -39,13 +39,53 @@ CREATE TABLE IF NOT EXISTS rejected (
   run_id           TEXT NOT NULL,
   attempt          INTEGER NOT NULL,
   final            INTEGER NOT NULL,           -- 1 = no retry left for this fact
-  reason           TEXT NOT NULL CHECK (reason IN ('bad_format', 'wrong_answer', 'ambiguous', 'duplicate')),
+  reason           TEXT NOT NULL CHECK (reason IN ('bad_format', 'bad_options', 'wrong_answer', 'ambiguous', 'duplicate')),
   explanation      TEXT NOT NULL,
   question_json    TEXT NOT NULL,              -- the full rejected question as written
   fact_statement   TEXT NOT NULL,
   created_at       TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rejected_match ON rejected (match_id);
+
+-- Every extracted fact, with whether it was verified. Pair It and Lifeline use only verified = 1.
+CREATE TABLE IF NOT EXISTS facts (
+  id               TEXT PRIMARY KEY,
+  match_id         TEXT NOT NULL,
+  run_id           TEXT NOT NULL,
+  statement        TEXT NOT NULL,
+  evidence_json    TEXT NOT NULL,
+  verified         INTEGER NOT NULL,           -- 1 = its question passed the correctness check
+  outcome          TEXT NOT NULL,              -- mcq | lifeline_only | rejected:<reason>
+  created_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS facts_match ON facts (match_id);
+
+-- What the feed serves. payload_json is safe to send; answer_json never leaves the server.
+CREATE TABLE IF NOT EXISTS items (
+  id               TEXT PRIMARY KEY,
+  type             TEXT NOT NULL CHECK (type IN ('mcq', 'pairit', 'lifeline')),
+  match_id         TEXT NOT NULL,
+  match_name       TEXT NOT NULL,
+  payload_json     TEXT NOT NULL,
+  answer_json      TEXT NOT NULL,
+  explanation      TEXT NOT NULL,              -- shown after answering: the fact(s) behind the item
+  fact_ids_json    TEXT NOT NULL,
+  difficulty       REAL NOT NULL,
+  difficulty_json  TEXT NOT NULL,              -- every part of the score (see schemas.ts Difficulty)
+  created_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS items_difficulty ON items (difficulty);
+
+CREATE TABLE IF NOT EXISTS answers (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id          TEXT NOT NULL,
+  session_id       TEXT NOT NULL,
+  choice_json      TEXT NOT NULL,
+  correct          INTEGER NOT NULL,
+  time_ms          INTEGER NOT NULL,
+  created_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS answers_item ON answers (item_id);
 `;
 
 export type Db = Database.Database;
@@ -97,4 +137,69 @@ export function storedForDuplicateCheck(db: Db, matchId: string): Stored[] {
     // Copy into a fresh, aligned buffer: SQLite's Buffer may not start on a 4-byte boundary.
     embedding: new Float32Array(new Uint8Array(r.embedding).buffer),
   }));
+}
+
+export function insertFact(db: Db, row: { fact: Fact; runId: string; verified: boolean; outcome: string }): void {
+  db.prepare(
+    `INSERT INTO facts (id, match_id, run_id, statement, evidence_json, verified, outcome, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(row.fact.id, row.fact.matchId, row.runId, row.fact.statement, JSON.stringify(row.fact.sourceSnippets), row.verified ? 1 : 0, row.outcome, new Date().toISOString());
+}
+
+export type FactRow = { id: string; match_id: string; statement: string; evidence: string[]; verified: boolean; outcome: string };
+export function factsForMatch(db: Db, matchId: string): FactRow[] {
+  return (db.prepare(`SELECT * FROM facts WHERE match_id = ? ORDER BY created_at, id`).all(matchId) as any[]).map((r) => ({
+    id: r.id, match_id: r.match_id, statement: r.statement, evidence: JSON.parse(r.evidence_json), verified: r.verified === 1, outcome: r.outcome,
+  }));
+}
+
+export type QuestionRow = { id: string; match_id: string; fact_id: string; question: string; options: string[]; answer_index: number; fact_statement: string };
+export function questionsForMatch(db: Db, matchId: string): QuestionRow[] {
+  return (db.prepare(`SELECT * FROM questions WHERE match_id = ? ORDER BY created_at`).all(matchId) as any[]).map((r) => ({
+    id: r.id, match_id: r.match_id, fact_id: r.fact_id, question: r.question, options: JSON.parse(r.options_json), answer_index: r.answer_index, fact_statement: r.fact_statement,
+  }));
+}
+
+export type ItemRow = {
+  id: string; type: "mcq" | "pairit" | "lifeline"; match_id: string; match_name: string;
+  payload: unknown; answer: unknown; explanation: string; fact_ids: string[]; difficulty: number; difficulty_parts: unknown;
+};
+
+/** Remove items (of the given matches, or all) whose id is not in keepIds. Answers are kept: they are a log. */
+export function deleteItemsExcept(db: Db, keepIds: string[], matchIds?: string[]): number {
+  const keep = new Set(keepIds);
+  const rows = db.prepare(`SELECT id, match_id FROM items`).all() as { id: string; match_id: string }[];
+  const stale = rows.filter((r) => !keep.has(r.id) && (!matchIds || matchIds.includes(r.match_id)));
+  const del = db.prepare(`DELETE FROM items WHERE id = ?`);
+  db.transaction(() => stale.forEach((r) => del.run(r.id)))();
+  return stale.length;
+}
+
+/** Insert or replace by id, so re-seeding is idempotent. */
+export function upsertItem(db: Db, item: ItemRow): void {
+  db.prepare(
+    `INSERT INTO items (id, type, match_id, match_name, payload_json, answer_json, explanation, fact_ids_json, difficulty, difficulty_json, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET type = excluded.type, match_id = excluded.match_id, match_name = excluded.match_name,
+       payload_json = excluded.payload_json, answer_json = excluded.answer_json, explanation = excluded.explanation,
+       fact_ids_json = excluded.fact_ids_json, difficulty = excluded.difficulty, difficulty_json = excluded.difficulty_json`,
+  ).run(item.id, item.type, item.match_id, item.match_name, JSON.stringify(item.payload), JSON.stringify(item.answer), item.explanation,
+    JSON.stringify(item.fact_ids), item.difficulty, JSON.stringify(item.difficulty_parts), new Date().toISOString());
+}
+
+export function allItems(db: Db): ItemRow[] {
+  return (db.prepare(`SELECT * FROM items`).all() as any[]).map((r) => ({
+    id: r.id, type: r.type, match_id: r.match_id, match_name: r.match_name, payload: JSON.parse(r.payload_json), answer: JSON.parse(r.answer_json),
+    explanation: r.explanation, fact_ids: JSON.parse(r.fact_ids_json), difficulty: r.difficulty, difficulty_parts: JSON.parse(r.difficulty_json),
+  }));
+}
+
+export function insertAnswer(db: Db, a: { itemId: string; sessionId: string; choice: unknown; correct: boolean; timeMs: number }): number {
+  const res = db.prepare(`INSERT INTO answers (item_id, session_id, choice_json, correct, time_ms, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
+    .run(a.itemId, a.sessionId, JSON.stringify(a.choice), a.correct ? 1 : 0, Math.round(a.timeMs), new Date().toISOString());
+  return Number(res.lastInsertRowid);
+}
+
+export function answerStats(db: Db): { answers: number; sessions: number; correctRate: number | null } {
+  const r = db.prepare(`SELECT COUNT(*) n, COUNT(DISTINCT session_id) s, AVG(correct) c FROM answers`).get() as { n: number; s: number; c: number | null };
+  return { answers: r.n, sessions: r.s, correctRate: r.c };
 }

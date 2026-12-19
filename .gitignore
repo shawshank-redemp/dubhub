@@ -5,3 +5,4 @@ data/*.db
 data/*.db-*
 .DS_Store
 logs/
+web/dist/

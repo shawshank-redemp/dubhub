@@ -33,5 +33,41 @@ export const Question = z.object({
 export type Question = z.infer<typeof Question>;
 
 /** Why a question was rejected. Used from Phase 3 (checks) onward; nothing is dropped silently. */
-export const RejectReason = z.enum(["bad_format", "wrong_answer", "ambiguous", "duplicate"]);
+// bad_options (Phase 3): a wrong option does not fit the question's role (e.g. a non-bowler in a bowling question).
+export const RejectReason = z.enum(["bad_format", "bad_options", "wrong_answer", "ambiguous", "duplicate"]);
 export type RejectReason = z.infer<typeof RejectReason>;
+
+// ---------- Phase 3: serving formats ----------
+// Every item records the factIds it was built from; only verified facts are used
+// (a verified fact passed the snippet check AND its question passed the correctness check).
+
+/** How hard an item is, with every part stored so the number can be explained. */
+export const Difficulty = z.object({
+  score: z.number().min(0).max(1),
+  fame: z.number().int().min(1).max(5), // LLM: how well casual Indian fans know the players involved
+  questionType: z.enum(["result_level", "specific_stat", "dismissal_detail"]), // LLM
+  prominence: z.number().min(0).max(1), // code: from the match name (international/IPL ... domestic)
+  prominenceTier: z.string(),
+  weights: z.object({ fame: z.number(), questionType: z.number(), prominence: z.number() }),
+  reason: z.string(), // the LLM's one-line justification for fame and type
+});
+export type Difficulty = z.infer<typeof Difficulty>;
+
+export const PairIt = z.object({
+  title: z.string().min(1), // "Match the <match> performances"
+  pairs: z
+    .array(z.object({ player: z.string().min(1), stat: z.string().min(1), factId: z.string().min(1) }))
+    .length(4),
+});
+export type PairIt = z.infer<typeof PairIt>;
+
+export const Lifeline = z.object({
+  answer: z.string().min(1), // the player (or, for toss/result facts, the team)
+  answerKind: z.enum(["player", "team"]),
+  clue: z.string().min(1), // never contains the answer
+  factId: z.string().min(1),
+});
+export type Lifeline = z.infer<typeof Lifeline>;
+
+export const ItemType = z.enum(["mcq", "pairit", "lifeline"]);
+export type ItemType = z.infer<typeof ItemType>;

@@ -17,7 +17,7 @@ type Raw = Record<string, unknown>;
 export const MatchSummary = z.object({
   id: z.string(),
   name: z.string(),
-  matchType: z.string(),
+  matchType: z.string().default("unknown"), // missing on some rows (seen on page 2 of the real list)
   status: z.string(),
   date: z.string(),
   matchEnded: z.boolean(),
@@ -26,16 +26,23 @@ export const MatchSummary = z.object({
 export type MatchSummary = z.infer<typeof MatchSummary>;
 
 /** Finished matches from the current-matches list, validated. */
-export async function listFinishedMatches(): Promise<MatchSummary[]> {
-  const body = await listCurrentMatches();
-  const matches = z.array(MatchSummary).parse(body.data);
-  return matches.filter((m) => m.matchEnded);
+export async function listFinishedMatches(pages = 1): Promise<MatchSummary[]> {
+  const all: MatchSummary[] = [];
+  for (let page = 0; page < pages; page++) {
+    const body = await listCurrentMatches(page * 25);
+    const rows = z.array(MatchSummary).parse(body.data ?? []);
+    all.push(...rows);
+    if (rows.length < 25) break; // last page
+  }
+  return all.filter((m) => m.matchEnded);
 }
 
 /** Recently finished and live matches. Cached once per day, so re-listing costs nothing. */
-export function listCurrentMatches(): Promise<Raw> {
+export function listCurrentMatches(offset = 0): Promise<Raw> {
   const today = new Date().toISOString().slice(0, 10);
-  return cachedGet(`_currentMatches-${today}`, "currentMatches", { offset: "0" });
+  // Page 0 keeps its original cache name so the existing cached file is reused.
+  const key = offset === 0 ? `_currentMatches-${today}` : `_currentMatches-${today}-o${offset}`;
+  return cachedGet(key, "currentMatches", { offset: String(offset) });
 }
 
 /** Full scorecard for one match, cached forever at data/raw/<matchId>.json. */

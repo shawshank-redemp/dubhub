@@ -1,0 +1,1527 @@
+[
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f1-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "What was the margin of victory for India in the 2nd ODI against Sri Lanka during the Sri Lanka tour of India in 2026?",
+      "options": [
+        "96 runs",
+        "48 runs",
+        "120 runs",
+        "72 runs"
+      ]
+    },
+    "answer": {
+      "answerIndex": 0
+    },
+    "explanation": "India won the match by 96 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f1"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for the margin of victory in a specific bilateral ODI match, which is a standard result-level trivia item."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f3-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who was the top scorer for India in the 2nd ODI of the Sri Lanka tour of India at the M. Chinnaswamy Stadium, Bengaluru?",
+      "options": [
+        "Shubman Gill",
+        "Rohit Sharma",
+        "Virat Kohli",
+        "KL Rahul"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "The top scorer for India was Rohit Sharma with 179 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f3"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The players involved are all household names in India, and the question asks for a straightforward match outcome detail."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f5-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who was the top scorer of the match in the 2nd ODI of the Sri Lanka tour of India in 2026 between India and Sri Lanka?",
+      "options": [
+        "Shubman Gill",
+        "Rohit Sharma",
+        "KL Rahul",
+        "Virat Kohli"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "The top scorer of the match was Rohit Sharma from India with 179 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f5"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Rohit Sharma is a household name in India and the question asks for the top scorer of a match, which is a standard result-level trivia item."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f6-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who achieved the best bowling figures for India in the 2nd ODI of the Sri Lanka tour of India in 2026 at Bengaluru?",
+      "options": [
+        "Jasprit Bumrah",
+        "Washington Sundar",
+        "Mohammed Siraj",
+        "Ravindra Jadeja"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "The best bowling figures for India were achieved by Mohammed Siraj with 3 wickets for 83 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f6"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for a specific bowling performance from a recent match involving high-profile Indian players."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f7-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Which Sri Lankan bowler achieved the best bowling figures in the 2nd ODI of the Sri Lanka tour of India in 2026 at the M. Chinnaswamy Stadium?",
+      "options": [
+        "Dilshan Madushanka",
+        "Dasun Shanaka",
+        "Dunith Wellalage",
+        "Wanindu Hasaranga"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "The best bowling figures for Sri Lanka were achieved by Dasun Shanaka with 2 wickets for 41 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f7"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for a specific bowling performance from a recent bilateral series involving a high-profile team."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f8-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who recorded the best bowling figures of the match in the 2nd ODI between India and Sri Lanka during the Sri Lanka tour of India in 2026?",
+      "options": [
+        "Gurnoor Brar",
+        "Jasprit Bumrah",
+        "Ravindra Jadeja",
+        "Mohammed Siraj"
+      ]
+    },
+    "answer": {
+      "answerIndex": 3
+    },
+    "explanation": "The best bowling figures of the match were by Mohammed Siraj from India with 3 wickets for 83 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f8"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Mohammed Sirah is a household name in India, and the question asks for a specific match performance statistic."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f9-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "During the 2nd ODI of the Sri Lanka tour of India in 2026 at Bengaluru, who scored 179 runs off 122 balls for India?",
+      "options": [
+        "Virat Kohli",
+        "Shubman Gill",
+        "Rohit Sharma",
+        "KL Rahul"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "Rohit Sharma scored a century with 179 runs off 122 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f9"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Rohit Sharma is a household name in India and the question asks for a standout individual performance in a high-profile match."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f10-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who scored 52 off 50 balls for India during the 2nd ODI of the Sri Lanka tour of India in 2026 at Bengaluru?",
+      "options": [
+        "Rohit Sharma",
+        "Virat Kohli",
+        "KL Rahul",
+        "Shubman Gill"
+      ]
+    },
+    "answer": {
+      "answerIndex": 3
+    },
+    "explanation": "Shubman Gill scored 52 off 50 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f10"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Shubman Gill is a prominent Indian cricketer and the question asks for a specific performance stat from a recent match."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f11-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who scored 64 off 46 balls for India in the 2nd ODI of the Sri Lanka tour of India in 2026 at Bengaluru?",
+      "options": [
+        "Ishan Kishan",
+        "Virat Kohli",
+        "KL Rahul",
+        "Rohit Sharma"
+      ]
+    },
+    "answer": {
+      "answerIndex": 0
+    },
+    "explanation": "Ishan Kishan scored 64 off 46 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f11"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for a specific individual performance in a recent match involving high-profile Indian players."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f12-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who scored 58 off 39 balls for Sri Lanka in the 2nd ODI of the Sri Lanka tour of India in 2026?",
+      "options": [
+        "Dasun Shanaka",
+        "Kusal Mendis",
+        "Wanindu Hasaranga",
+        "Pathum Nissanka"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "Wanindu Hasaranga scored 58 off 39 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f12"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Wanindu Hasaranga is a well-known IPL star and international cricketer, and the question asks for a specific performance stat."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f13-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who scored 94 runs off 65 balls for Sri Lanka in the 2nd ODI of the Sri Lanka tour of India in 2026?",
+      "options": [
+        "Kusal Mendis",
+        "Janith Liyanage",
+        "Dunith Wellalage",
+        "Pathum Nissanka"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "Dunith Wellalage scored 94 off 65 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f13"
+    ],
+    "difficulty": 0.4,
+    "difficulty_parts": {
+      "score": 0.4,
+      "fame": 3,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Dunith Wellalage is a rising talent but not yet a household name for the average Indian cricket fan."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f17-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Which Indian bowler achieved the best economy of the match for bowlers with at least 3 overs in the 2nd ODI between India and Sri Lanka during the Sri Lanka tour of India in 2026?",
+      "options": [
+        "Jasprit Bumrah",
+        "Ravindra Jadeja",
+        "Mohammed Siraj",
+        "Gurnoor Brar"
+      ]
+    },
+    "answer": {
+      "answerIndex": 0
+    },
+    "explanation": "The best economy of the match for bowlers with at least 3 overs was Jasprit Bumrah from India with an economy of 4.3.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f17"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for a specific bowling statistic from a hypothetical future match, which is difficult for casual fans to verify."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f18-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Which bowler registered the worst economy rate of the match (among those who bowled at least 3 overs) in the 2nd ODI between India and Sri Lanka during the 2026 Sri Lanka tour of India?",
+      "options": [
+        "Mohammed Siraj",
+        "Nitish Kumar Reddy",
+        "Gurnoor Brar",
+        "Jasprit Bumrah"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "The worst economy of the match for bowlers with at least 3 overs was Gurnoor Brar from India with an economy of 10.8.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f18"
+    ],
+    "difficulty": 0.4,
+    "difficulty_parts": {
+      "score": 0.4,
+      "fame": 3,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for a specific statistical performance of a relatively new or fringe player, making it difficult for casual fans to recall."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f19-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Which Sri Lankan batter recorded the highest strike rate of the match (minimum 10 balls) in the India vs Sri Lanka 2nd ODI during the Sri Lanka tour of India, 2026?",
+      "options": [
+        "Wanindu Hasaranga",
+        "Kusal Mendis",
+        "Dasun Shanaka",
+        "Pathum Nissanka"
+      ]
+    },
+    "answer": {
+      "answerIndex": 0
+    },
+    "explanation": "The highest strike rate of the match for batters with at least 10 balls was Wanindu Hasaranga from Sri Lanka with a strike rate of 148.72.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f19"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question asks for a specific statistical detail about a player who is a well-known IPL and international star."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f20-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Which batter recorded the lowest strike rate of the match (min 10 balls) for Sri Lanka in the 2nd ODI against India during the 2026 tour?",
+      "options": [
+        "Pathum Nissanka",
+        "Avishka Fernando",
+        "Pavan Rathnayake",
+        "Kusal Mendis"
+      ]
+    },
+    "answer": {
+      "answerIndex": 3
+    },
+    "explanation": "The lowest strike rate of the match for batters with at least 10 balls was Kusal Mendis from Sri Lanka with a strike rate of 66.67.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f20"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Kusal Mendis is a well-known international player, but asking for the lowest strike rate among specific players is a niche statistical detail."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f21-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "In the India vs Sri Lanka 2nd ODI during the Sri Lanka tour of India 2026, which Sri Lankan bowler dismissed Rohit Sharma?",
+      "options": [
+        "Dilshan Madushanka",
+        "Asitha Fernando",
+        "Dushmantha Chameera",
+        "Wanindu Hasaranga"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "Rohit Sharma was caught by Pavan Rathnayake off Dushmantha Chameera.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f21"
+    ],
+    "difficulty": 0.3,
+    "difficulty_parts": {
+      "score": 0.3,
+      "fame": 5,
+      "questionType": "dismissal_detail",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Rohit Sharma is a household name, but the specific dismissal detail in a bilateral series is a niche trivia point."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f22-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "Who caught Shubman Gill in the India vs Sri Lanka 2nd ODI during the Sri Lanka tour of India, 2026?",
+      "options": [
+        "Asitha Fernando",
+        "Wanindu Hasaranga",
+        "Dasun Shanaka",
+        "Dunith Wellalage"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "Shubman Gill was caught by Wanindu Hasaranga off Dunith Wellalage.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f22"
+    ],
+    "difficulty": 0.3,
+    "difficulty_parts": {
+      "score": 0.3,
+      "fame": 5,
+      "questionType": "dismissal_detail",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Shubman Gill is a household name in India, and the question asks for a specific dismissal detail."
+    }
+  },
+  {
+    "id": "mcq:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f23-q1",
+    "type": "mcq",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "question": "In the 2nd ODI of the Sri Lanka tour of India in 2026, who caught Ishan Kishan during India's innings against Sri Lanka?",
+      "options": [
+        "Avishka Fernando",
+        "Pathum Nissanka",
+        "Kusal Mendis",
+        "Dasun Shanaka"
+      ]
+    },
+    "answer": {
+      "answerIndex": 3
+    },
+    "explanation": "Ishan Kishan was caught by Dasun Shanaka off Dilshan Madushanka.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f23"
+    ],
+    "difficulty": 0.43,
+    "difficulty_parts": {
+      "score": 0.43,
+      "fame": 4,
+      "questionType": "dismissal_detail",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Ishan Kishan is a well-known Indian cricketer, but the specific dismissal detail is quite granular for a casual fan."
+    }
+  },
+  {
+    "id": "pairit:09dba477-11e4-436f-888a-f50d835de2be:1",
+    "type": "pairit",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "title": "Match the India vs Sri Lanka performances",
+      "players": [
+        "Ishan Kishan",
+        "Shubman Gill",
+        "Rohit Sharma",
+        "Wanindu Hasaranga"
+      ],
+      "stats": [
+        "179 off 122 balls",
+        "58 off 39 balls",
+        "64 off 46 balls",
+        "52 off 50 balls"
+      ]
+    },
+    "answer": {
+      "pairs": [
+        {
+          "player": "Rohit Sharma",
+          "stat": "179 off 122 balls"
+        },
+        {
+          "player": "Shubman Gill",
+          "stat": "52 off 50 balls"
+        },
+        {
+          "player": "Ishan Kishan",
+          "stat": "64 off 46 balls"
+        },
+        {
+          "player": "Wanindu Hasaranga",
+          "stat": "58 off 39 balls"
+        }
+      ]
+    },
+    "explanation": "Rohit Sharma: 179 off 122 balls · Shubman Gill: 52 off 50 balls · Ishan Kishan: 64 off 46 balls · Wanindu Hasaranga: 58 off 39 balls",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f9",
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f10",
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f11",
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f12"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The players involved are all high-profile Indian and Sri Lankan stars well-known to the casual Indian cricket audience."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f1",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "This team won the match by 96 runs.",
+      "answerKind": "team"
+    },
+    "answer": {
+      "answer": "India"
+    },
+    "explanation": "India won the match by 96 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f1"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The match involves the Indian national team, which is a household name for all cricket fans in India."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f2",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "This team won the toss and chose to bowl.",
+      "answerKind": "team"
+    },
+    "answer": {
+      "answer": "Sri Lanka"
+    },
+    "explanation": "Sri Lanka won the toss and chose to bowl.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f2"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The toss is a standard match detail, but the teams involved are household names in India."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f10",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "This player scored 52 off 50 balls.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Shubman Gill"
+    },
+    "explanation": "Shubman Gill scored 52 off 50 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f10"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Shubman Gill is a household name in India, and the question asks for a specific performance statistic from a recent match."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f11",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "This player scored 64 off 46 balls.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Ishan Kishan"
+    },
+    "explanation": "Ishan Kishan scored 64 off 46 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f11"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Ishan Kishan is a well-known IPL and Indian team player, and the question asks for a specific performance stat."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f12",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "This player scored 58 off 39 balls.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Wanindu Hasaranga"
+    },
+    "explanation": "Wanindu Hasaranga scored 58 off 39 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f12"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Wanindu Hasaranga is a well-known IPL star and international cricketer, and the question asks for a specific performance stat."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f13",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "This player scored 94 off 65 balls.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Dunith Wellalage"
+    },
+    "explanation": "Dunith Wellalage scored 94 off 65 balls.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f13"
+    ],
+    "difficulty": 0.53,
+    "difficulty_parts": {
+      "score": 0.53,
+      "fame": 2,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Dunith Wellalage is a rising talent in international cricket but remains a niche player for the average casual Indian fan."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f17",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "The best economy of the match for bowlers with at least 3 overs was this player from India with an economy of 4.3.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Jasprit Bumrah"
+    },
+    "explanation": "The best economy of the match for bowlers with at least 3 overs was Jasprit Bumrah from India with an economy of 4.3.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f17"
+    ],
+    "difficulty": 0.15,
+    "difficulty_parts": {
+      "score": 0.15,
+      "fame": 5,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Jasprit Bumrah is a household name in India, and the question asks for a specific bowling statistic from a match."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f18",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "The worst economy of the match for bowlers with at least 3 overs was this player from India with an economy of 10.8.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Gurnoor Brar"
+    },
+    "explanation": "The worst economy of the match for bowlers with at least 3 overs was Gurnoor Brar from India with an economy of 10.8.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f18"
+    ],
+    "difficulty": 0.53,
+    "difficulty_parts": {
+      "score": 0.53,
+      "fame": 2,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Gurnoor Brar is a relatively new domestic player with limited national recognition among casual fans."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f20",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "The lowest strike rate of the match for batters with at least 10 balls was this player from Sri Lanka with a strike rate of 66.67.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Kusal Mendis"
+    },
+    "explanation": "The lowest strike rate of the match for batters with at least 10 balls was Kusal Mendis from Sri Lanka with a strike rate of 66.67.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f20"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Kusal Mendis is a well-known international cricketer, and the question focuses on a specific statistical detail of his performance."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f1-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI of the India Women tour of South Africa in 2026 at Boland Park, by what margin did India Women defeat South Africa Women?",
+      "options": [
+        "100 runs",
+        "80 runs",
+        "40 runs",
+        "60 runs"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "India Women won by 80 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f1"
+    ],
+    "difficulty": 0.19,
+    "difficulty_parts": {
+      "score": 0.19,
+      "fame": 4,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The Indian women's cricket team is widely followed, and this question asks for the specific margin of victory in a recent bilateral series."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f4-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI between South Africa Women and India Women during India Women's 2026 tour of South Africa, who was the top scorer of the match?",
+      "options": [
+        "Shafali Verma",
+        "Smriti Mandhana",
+        "Laura Wolvaardt",
+        "Harmanpreet Kaur"
+      ]
+    },
+    "answer": {
+      "answerIndex": 3
+    },
+    "explanation": "top scorer of the match: Harmanpreet Kaur (India Women), 110 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f4"
+    ],
+    "difficulty": 0.19,
+    "difficulty_parts": {
+      "score": 0.19,
+      "fame": 4,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question focuses on a top-tier Indian women's cricketer and a standard match outcome metric."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f5-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI of the 2026 India Women tour of South Africa between South Africa Women and India Women, who was the top scorer for India Women?",
+      "options": [
+        "Smriti Mandhana",
+        "Shafali Verma",
+        "Jemimah Rodrigues",
+        "Harmanpreet Kaur"
+      ]
+    },
+    "answer": {
+      "answerIndex": 3
+    },
+    "explanation": "top scorer for India Women: Harmanpreet Kaur, 110 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f5"
+    ],
+    "difficulty": 0.06,
+    "difficulty_parts": {
+      "score": 0.06,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Harmanpreet Kaur is a household name in India, and the question asks for a straightforward top-scorer result."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f6-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI of the India Women tour of South Africa in 2026, who was the top scorer for South Africa Women against India Women?",
+      "options": [
+        "Laura Wolvaardt",
+        "Sune Luus",
+        "Marizanne Kapp",
+        "Tazmin Brits"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "top scorer for South Africa Women: Sune Luus, 55 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f6"
+    ],
+    "difficulty": 0.19,
+    "difficulty_parts": {
+      "score": 0.19,
+      "fame": 4,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question focuses on a specific match outcome detail involving prominent international players."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f7-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "Who achieved the best bowling figures in the 1st ODI between South Africa Women and India Women during the 2026 tour of South Africa?",
+      "options": [
+        "Kranti Gaud",
+        "Shree Charani",
+        "Sayali Satghare",
+        "Deepti Sharma"
+      ]
+    },
+    "answer": {
+      "answerIndex": 1
+    },
+    "explanation": "best bowling figures of the match: Shree Charani (India Women), 3 wickets for 27 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f7"
+    ],
+    "difficulty": 0.59,
+    "difficulty_parts": {
+      "score": 0.59,
+      "fame": 2,
+      "questionType": "specific_stat",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question focuses on a specific statistical performance by a relatively unknown player in a women's bilateral series."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f8-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI of the 2026 India Women tour of South Africa, which India Women player recorded the best bowling figures for her team with 3 wickets for 27 runs?",
+      "options": [
+        "Deepti Sharma",
+        "Kranti Gaud",
+        "Shree Charani",
+        "Sayali Satghare"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "best bowling figures for India Women: Shree Charani, 3 wickets for 27 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f8"
+    ],
+    "difficulty": 0.59,
+    "difficulty_parts": {
+      "score": 0.59,
+      "fame": 2,
+      "questionType": "specific_stat",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The question focuses on a specific bowling performance by a relatively new or less prominent player in the women's team."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f9-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI of the 2026 tour between South Africa Women and India Women, which South African bowler recorded the best figures of 3 for 46?",
+      "options": [
+        "Nonkululeko Mlaba",
+        "Ayabonga Khaka",
+        "Marizanne Kapp",
+        "Nadine de Klerk"
+      ]
+    },
+    "answer": {
+      "answerIndex": 2
+    },
+    "explanation": "best bowling figures for South Africa Women: Marizanne Kapp, 3 wickets for 46 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f9"
+    ],
+    "difficulty": 0.34,
+    "difficulty_parts": {
+      "score": 0.34,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Marizanne Kapp is a well-known international star, but the question focuses on a specific statistical performance in a bilateral series."
+    }
+  },
+  {
+    "id": "mcq:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f10-q1",
+    "type": "mcq",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "question": "In the 1st ODI of the 2026 tour between South Africa Women and India Women, which India Women batter scored 110 runs?",
+      "options": [
+        "Harmanpreet Kaur",
+        "Shafali Verma",
+        "Jemimah Rodrigues",
+        "Smriti Mandhana"
+      ]
+    },
+    "answer": {
+      "answerIndex": 0
+    },
+    "explanation": "Harmanpreet Kaur scored 110 runs off 103 balls",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f10"
+    ],
+    "difficulty": 0.06,
+    "difficulty_parts": {
+      "score": 0.06,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Harmanpreet Kaur is a household name in India, and the question asks for a specific match-winning performance."
+    }
+  },
+  {
+    "id": "lifeline:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f1",
+    "type": "lifeline",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "clue": "This team won by 80 runs",
+      "answerKind": "team"
+    },
+    "answer": {
+      "answer": "India Women"
+    },
+    "explanation": "India Women won by 80 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f1"
+    ],
+    "difficulty": 0.19,
+    "difficulty_parts": {
+      "score": 0.19,
+      "fame": 4,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "The Indian women's cricket team has high visibility in India, and the question focuses on a straightforward match result."
+    }
+  },
+  {
+    "id": "lifeline:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f4",
+    "type": "lifeline",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "clue": "Top scorer of the match: this player (India Women), 110 runs",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Harmanpreet Kaur"
+    },
+    "explanation": "top scorer of the match: Harmanpreet Kaur (India Women), 110 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f4"
+    ],
+    "difficulty": 0.06,
+    "difficulty_parts": {
+      "score": 0.06,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Harmanpreet Kaur is a household name in Indian cricket, and the question asks for the top scorer of a match."
+    }
+  },
+  {
+    "id": "lifeline:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f6",
+    "type": "lifeline",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "clue": "Top scorer for South Africa Women: this player, 55 runs",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Sune Luus"
+    },
+    "explanation": "top scorer for South Africa Women: Sune Luus, 55 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f6"
+    ],
+    "difficulty": 0.31,
+    "difficulty_parts": {
+      "score": 0.31,
+      "fame": 3,
+      "questionType": "result_level",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Sune Luus is a well-known international player, but casual Indian fans may not follow women's cricket statistics closely."
+    }
+  },
+  {
+    "id": "lifeline:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f7",
+    "type": "lifeline",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "clue": "Best bowling figures of the match: this player (India Women), 3 wickets for 27 runs",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Shree Charani"
+    },
+    "explanation": "best bowling figures of the match: Shree Charani (India Women), 3 wickets for 27 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f7"
+    ],
+    "difficulty": 0.59,
+    "difficulty_parts": {
+      "score": 0.59,
+      "fame": 2,
+      "questionType": "specific_stat",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Shree Charani is a relatively new or lesser-known player to the casual Indian cricket fan base compared to established stars."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f3",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "The top scorer for India was this player with 179 runs.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Rohit Sharma"
+    },
+    "explanation": "The top scorer for India was Rohit Sharma with 179 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f3"
+    ],
+    "difficulty": 0,
+    "difficulty_parts": {
+      "score": 0,
+      "fame": 5,
+      "questionType": "result_level",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Rohit Sharma is a household name in India, and the question asks for the top scorer of a specific match."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f6",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "The best bowling figures for India were achieved by this player with 3 wickets for 83 runs.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Mohammed Siraj"
+    },
+    "explanation": "The best bowling figures for India were achieved by Mohammed Siraj with 3 wickets for 83 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f6"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Mohammed Siraj is a well-known Indian international cricketer, and the question asks for a specific bowling performance."
+    }
+  },
+  {
+    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f7",
+    "type": "lifeline",
+    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
+    "match_name": "India vs Sri Lanka, 2nd ODI",
+    "payload": {
+      "clue": "The best bowling figures for Sri Lanka were achieved by this player with 2 wickets for 41 runs.",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Dasun Shanaka"
+    },
+    "explanation": "The best bowling figures for Sri Lanka were achieved by Dasun Shanaka with 2 wickets for 41 runs.",
+    "fact_ids": [
+      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f7"
+    ],
+    "difficulty": 0.28,
+    "difficulty_parts": {
+      "score": 0.28,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 1,
+      "prominenceTier": "men_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Dasun Shanaka is a well-known former captain and IPL player, making him recognizable to most casual Indian cricket fans."
+    }
+  },
+  {
+    "id": "lifeline:2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f9",
+    "type": "lifeline",
+    "match_id": "2a855e06-1797-4c04-a14b-547b29b7f96d",
+    "match_name": "South Africa Women vs India Women, 1st ODI",
+    "payload": {
+      "clue": "Best bowling figures for South Africa Women: this player, 3 wickets for 46 runs",
+      "answerKind": "player"
+    },
+    "answer": {
+      "answer": "Marizanne Kapp"
+    },
+    "explanation": "best bowling figures for South Africa Women: Marizanne Kapp, 3 wickets for 46 runs",
+    "fact_ids": [
+      "2a855e06-1797-4c04-a14b-547b29b7f96d-r20261219-035305-f9"
+    ],
+    "difficulty": 0.34,
+    "difficulty_parts": {
+      "score": 0.34,
+      "fame": 4,
+      "questionType": "specific_stat",
+      "prominence": 0.7,
+      "prominenceTier": "women_international",
+      "weights": {
+        "fame": 0.5,
+        "questionType": 0.3,
+        "prominence": 0.2
+      },
+      "reason": "Marizanne Kapp is a well-known international star, and the question asks for a specific bowling statistic."
+    }
+  }
+]

@@ -38,6 +38,8 @@ export class LlmApiError extends Error {}
 export class LlmReplyError extends Error {}
 
 const MAX_TRIES = 4;
+// A 429 asking for hours (seen: 15,620 s) means a daily quota, not a per-minute one: fail fast instead of sleeping.
+const MAX_WAIT_MS = 120_000;
 let nextCallAt = 0;
 
 let client: OpenAI | undefined;
@@ -65,6 +67,12 @@ async function withRateLimit<R>(label: string, paced: boolean, fn: () => Promise
         throw new LlmApiError(`[llm] ${label}: API error after ${tryNo} tries: ${(err as Error).message.slice(0, 300)}`);
       }
       const waitMs = retryDelayMs(err) ?? 2 ** tryNo * 5000;
+      if (waitMs > MAX_WAIT_MS) {
+        throw new LlmApiError(
+          `[llm] ${label}: HTTP ${status}, provider asks to wait ${(waitMs / 1000).toFixed(0)} s (daily quota?); not waiting that long. ` +
+            (err as Error).message.slice(0, 400),
+        );
+      }
       console.log(`[llm] ${label}: HTTP ${status}, waiting ${(waitMs / 1000).toFixed(0)} s (try ${tryNo}/${MAX_TRIES})`);
       await sleep(waitMs);
     }
@@ -84,6 +92,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function checkerModel(): string {
   const env = llmEnv();
   return env.LLM_CHECKER_MODEL || env.LLM_MODEL;
+}
+
+/** The model the difficulty rating uses (LLM_DIFFICULTY_MODEL, else LLM_MODEL). */
+export function difficultyModel(): string {
+  const env = llmEnv();
+  return env.LLM_DIFFICULTY_MODEL || env.LLM_MODEL;
 }
 
 /** Embed texts with EMBEDDING_MODEL. Returns one vector per text, in order. */
