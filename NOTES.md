@@ -74,16 +74,54 @@ questions' evidence is not an independent check, whatever the prompt says. So:
   free tier, the 3 matches are spread over several days.
 
 ### Deploy seed (Render + Turso)
-- `data/seed/items.json` now holds **India vs Sri Lanka only**: 31 items (18 MCQ, 1 Pair It,
-  12 Lifeline), all written and checked by gemini-2.5-flash.
+- `data/seed/items.json` now holds **India vs Sri Lanka only**: 29 items (18 MCQ, 1 Pair It,
+  10 Lifeline), all written and checked by gemini-2.5-flash.
   - Built with `SEED_MATCHES=09dba477-11e4-436f-888a-f50d835de2be npm run build:items -- 09dba477-11e4-436f-888a-f50d835de2be`.
-  - 0 LLM calls: all 31 ratings were reused. The items are byte-identical to that match's items in
-    the previous seed.
-  - Difficulty: 0.0-0.2: 14, 0.2-0.4: 12, 0.4-0.6: 5.
+  - 0 LLM calls: all ratings were reused.
+  - First export: 31 items, byte-identical to that match's items in the previous seed. Then the 2
+    team Lifelines (India, Sri Lanka) were dropped (see "Demo UX fixes"), which leaves 29.
+  - Difficulty: 0.0-0.2: 12, 0.2-0.4: 12, 0.4-0.6: 5. Nothing is above 0.59, so no card is "Hard" yet.
 - SA W vs India W items (made with gemini-3-flash-preview) are left out of the seed until that match
   is reprocessed on the new setup. They are still in the local bank, but not exported.
 - `SEED_MATCHES` (comma list) limits only the export; the bank keeps everything.
-- Dry run of `npm run seed` into a scratch local file: 0 before, 31 after. Turso was not touched.
+- Dry run of `npm run seed` into a scratch local file: 29 items. Turso was not touched.
+
+### Demo UX fixes (after playing the live demo)
+1. **Lifeline is a letter game.**
+   - The name is hidden as tiles. There is an on-screen keyboard (a physical keyboard works too),
+     5 hearts, and the clue sits above the tiles.
+   - The name never reaches the page before the game ends:
+     - the feed sends only a pattern (`_____ ______`) and `lives`;
+     - `POST /lifeline/letter` returns where one letter appears;
+     - `POST /answers` gets the whole guess sequence, and the server replays it (`src/server/lifeline.ts`) to grade.
+   - Answers are players only. Team answers were dropped, because a match has only 2 teams, so it is
+     a coin toss. This removed 2 Lifelines.
+   - Known limit: someone could call `/lifeline/letter` for all 26 letters to learn the name. That is
+     fine for a demo. A real game would need server-side game state per session.
+2. **Feed spacing.** Two items from the same fact are never within 5 cards of each other (`FACT_GAP`
+   in `pickFeed`). It is greedy: take the next preferred item that shares no fact with the last 5
+   cards. If nothing fits, the feed ends early rather than repeat a fact. Measured on the 29-item
+   seed at all 4 levels: 29/29 items served, closest same-fact repeat 6 cards apart.
+3. **Pair It result in place.** Each pair becomes a green or red row. A wrong pair shows the picked
+   stat struck through, with the correct stat under it. The repeated answer list and the verdict text
+   are gone.
+4. **Difficulty badge.** It shows Easy (< 0.35), Medium (< 0.65) or Hard. These bands sit between the
+   level tabs (0.2 / 0.5 / 0.8). The tooltip keeps the number and its parts.
+5. **Counter showed 30 of 31.** The page asked for `limit=30` (`fetchFeed`'s default), so the feed
+   cut off at 30. Fixed: the page asks for 50, the API maximum.
+
+Tested in headless Chrome at 390x844 (`drive2.mjs`, scratch DB): 21/21 checks passed.
+- Counter 1/29, and the page requested `limit=50`.
+- Badges are words; tooltips have the number.
+- No horizontal overflow on any card.
+- Spacing in the order the page actually showed the cards.
+- Pair It: 2 right and 2 wrong rows, the correct stat under each wrong row, no verdict box.
+- Lifeline:
+  - the tiles match the name's shape and start empty, and the name is not in the page;
+  - a wrong letter costs a heart;
+  - solving it, losing (5 wrong) and giving up each end the game;
+  - the physical keyboard works.
+- No console errors or warnings.
 
 ### Calls and tokens per match: baseline (unbatched, before)
 - J&K vs Mumbai (`metrics/generate-r20261219-031936.json`, complete run, 19 facts):

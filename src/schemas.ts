@@ -62,8 +62,8 @@ export const PairIt = z.object({
 export type PairIt = z.infer<typeof PairIt>;
 
 export const Lifeline = z.object({
-  answer: z.string().min(1), // the player (or, for toss/result facts, the team)
-  answerKind: z.enum(["player", "team"]),
+  answer: z.string().min(1), // always a player: a team has only 2 possible answers in a match
+  answerKind: z.literal("player"),
   clue: z.string().min(1), // never contains the answer
   factId: z.string().min(1),
 });

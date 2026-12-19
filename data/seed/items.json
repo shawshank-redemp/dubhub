@@ -710,68 +710,6 @@
     }
   },
   {
-    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f1",
-    "type": "lifeline",
-    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
-    "match_name": "India vs Sri Lanka, 2nd ODI",
-    "payload": {
-      "clue": "This team won the match by 96 runs.",
-      "answerKind": "team"
-    },
-    "answer": {
-      "answer": "India"
-    },
-    "explanation": "India won the match by 96 runs.",
-    "fact_ids": [
-      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f1"
-    ],
-    "difficulty": 0,
-    "difficulty_parts": {
-      "score": 0,
-      "fame": 5,
-      "questionType": "result_level",
-      "prominence": 1,
-      "prominenceTier": "men_international",
-      "weights": {
-        "fame": 0.5,
-        "questionType": 0.3,
-        "prominence": 0.2
-      },
-      "reason": "The match involves the Indian national team, which is a household name for all cricket fans in India."
-    }
-  },
-  {
-    "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f2",
-    "type": "lifeline",
-    "match_id": "09dba477-11e4-436f-888a-f50d835de2be",
-    "match_name": "India vs Sri Lanka, 2nd ODI",
-    "payload": {
-      "clue": "This team won the toss and chose to bowl.",
-      "answerKind": "team"
-    },
-    "answer": {
-      "answer": "Sri Lanka"
-    },
-    "explanation": "Sri Lanka won the toss and chose to bowl.",
-    "fact_ids": [
-      "09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f2"
-    ],
-    "difficulty": 0,
-    "difficulty_parts": {
-      "score": 0,
-      "fame": 5,
-      "questionType": "result_level",
-      "prominence": 1,
-      "prominenceTier": "men_international",
-      "weights": {
-        "fame": 0.5,
-        "questionType": 0.3,
-        "prominence": 0.2
-      },
-      "reason": "The toss is a standard match detail, but the teams involved are household names in India."
-    }
-  },
-  {
     "id": "lifeline:09dba477-11e4-436f-888a-f50d835de2be-r20261219-033621-f10",
     "type": "lifeline",
     "match_id": "09dba477-11e4-436f-888a-f50d835de2be",

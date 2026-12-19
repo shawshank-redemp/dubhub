@@ -87,7 +87,7 @@ export function App() {
             {item.type === "mcq" && <Mcq item={item} result={answered} onAnswer={submit} />}
             {item.type === "pairit" && <PairIt item={item} result={answered} onAnswer={submit} />}
             {item.type === "lifeline" && <Lifeline item={item} result={answered} onAnswer={submit} />}
-            {answered && (
+            {answered && item.type !== "pairit" && (
               <div className={answered.correct ? "verdict good" : "verdict bad"}>
                 <strong>{item.type === "lifeline" ? (answered.correct ? "Nice one" : "Now you know") : answered.correct ? "Correct" : "Not quite"}</strong>
                 <p>{answered.explanation}</p>
@@ -122,14 +122,15 @@ export function App() {
   );
 }
 
+/** Easy / Medium / Hard for players; the number and its parts stay in the tooltip. Bands match the level tabs (0.2 / 0.5 / 0.8). */
 function DifficultyBadge({ item }: { item: Item }) {
   const d = item.difficulty;
-  const tone = d < 0.35 ? "easy" : d < 0.65 ? "mid" : "hard";
+  const [tone, label] = d < 0.35 ? ["easy", "Easy"] : d < 0.65 ? ["mid", "Medium"] : ["hard", "Hard"];
   const p = item.difficultyParts;
   const title = `Predicted difficulty ${d.toFixed(2)}: player fame ${p.fame}/5, ${p.questionType.replace("_", " ")}, ${p.prominence.replace("_", " ")} match`;
   return (
-    <span className={`badge ${tone}`} title={title} aria-label={title}>
-      {d.toFixed(2)}
+    <span className={`badge ${tone}`} title={title} aria-label={`${label}. ${title}`}>
+      {label}
     </span>
   );
 }

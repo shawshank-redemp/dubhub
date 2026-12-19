@@ -1,9 +1,11 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { allItems, answerStats, insertAnswer, type Db, type ItemRow } from "../db.js";
+import { gradeLetters, LIVES, pattern, positions } from "./lifeline.js";
 
 // The HTTP API.
 //   GET  /feed?difficulty=0-1&limit=1-50   mixed MCQ / Pair It / Lifeline, closest to the requested difficulty
+//   POST /lifeline/letter                  where one guessed letter appears in a Lifeline name
 //   POST /answers                          logs an answer; the SERVER decides if it is correct
 //   GET  /stats                            how many answers so far (for the demo footer)
 // The feed never contains answers: correctness is computed here, so the page cannot be trusted to grade itself.
@@ -13,6 +15,8 @@ const FeedQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
+const Letter = z.string().regex(/^\p{L}$/u, "one letter");
+
 const AnswerBody = z.object({
   itemId: z.string().min(1),
   sessionId: z.string().min(1).max(100),
@@ -20,9 +24,11 @@ const AnswerBody = z.object({
   choice: z.union([
     z.object({ answerIndex: z.number().int().min(0).max(3) }), // mcq
     z.object({ pairs: z.array(z.object({ player: z.string(), stat: z.string() })).length(4) }), // pairit
-    z.object({ knew: z.boolean() }), // lifeline: self-reported after the reveal
+    z.object({ letters: z.array(Letter).max(26) }), // lifeline: every letter guessed, in order
   ]),
 });
+
+const LetterBody = z.object({ itemId: z.string().min(1), letter: Letter });
 
 export async function createApp(db: Db): Promise<Hono> {
   const app = new Hono();
@@ -37,6 +43,15 @@ export async function createApp(db: Db): Promise<Hono> {
     if (!q.success) return c.json({ error: q.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, 400);
     const picked = pickFeed(items, q.data.difficulty, q.data.limit);
     return c.json({ items: picked.map(publicItem) });
+  });
+
+  // Lifeline game: no answer in the feed, so each guessed letter is checked here.
+  app.post("/lifeline/letter", async (c) => {
+    const body = LetterBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: body.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, 400);
+    const item = byId.get(body.data.itemId);
+    if (!item || item.type !== "lifeline") return c.json({ error: "unknown lifeline itemId" }, 404);
+    return c.json({ positions: positions(lifelineAnswer(item), body.data.letter) });
   });
 
   app.post("/answers", async (c) => {
@@ -55,27 +70,49 @@ export async function createApp(db: Db): Promise<Hono> {
   return app;
 }
 
+/** Two items built from the same fact are never within this many cards of each other. */
+export const FACT_GAP = 5;
+
 /**
  * Closest to the target difficulty first, then mixed by type (round-robin) so the feed is not
- * 10 MCQs in a row. No target -> easy to hard.
+ * 10 MCQs in a row, then spaced so no fact repeats within FACT_GAP cards (an MCQ and a Lifeline
+ * from the same fact back to back give each other away). No target -> easy to hard.
  */
 export function pickFeed(items: ItemRow[], target: number | undefined, limit: number): ItemRow[] {
   const sorted = [...items].sort((a, b) =>
     target === undefined ? a.difficulty - b.difficulty : Math.abs(a.difficulty - target) - Math.abs(b.difficulty - target),
   );
-  const candidates = sorted.slice(0, Math.max(limit * 2, limit));
+  const candidates = sorted.slice(0, limit * 2);
   const queues = (["mcq", "pairit", "lifeline"] as const).map((t) => candidates.filter((i) => i.type === t));
+  const mixed: ItemRow[] = [];
+  while (queues.some((q) => q.length)) {
+    for (const q of queues) if (q.length) mixed.push(q.shift()!);
+  }
+  return spaceByFact(mixed, limit);
+}
+
+/**
+ * Greedy: take the first item (in preference order) that shares no fact with the last FACT_GAP cards.
+ * If nothing fits, the feed ends there: a shorter feed is better than a repeat that gives an answer away.
+ */
+export function spaceByFact(ordered: ItemRow[], limit: number): ItemRow[] {
   const out: ItemRow[] = [];
-  while (out.length < limit && queues.some((q) => q.length)) {
-    for (const q of queues) if (q.length && out.length < limit) out.push(q.shift()!);
+  const pending = [...ordered];
+  while (out.length < limit && pending.length) {
+    const recent = new Set(out.slice(-FACT_GAP).flatMap((i) => i.fact_ids));
+    const k = pending.findIndex((i) => !i.fact_ids.some((f) => recent.has(f)));
+    if (k < 0) break;
+    out.push(pending.splice(k, 1)[0]!);
   }
   return out;
 }
 
 function publicItem(i: ItemRow) {
   const d = i.difficulty_parts as { fame: number; questionType: string; prominenceTier: string };
+  // A Lifeline goes out as its tile pattern only; the name stays on the server.
+  const payload = i.type === "lifeline" ? { ...(i.payload as object), pattern: pattern(lifelineAnswer(i)), lives: LIVES } : i.payload;
   return {
-    id: i.id, type: i.type, matchName: i.match_name, payload: i.payload,
+    id: i.id, type: i.type, matchName: i.match_name, payload,
     difficulty: i.difficulty, difficultyParts: { fame: d.fame, questionType: d.questionType, prominence: d.prominenceTier },
   };
 }
@@ -90,6 +127,8 @@ function grade(item: ItemRow, choice: Choice): { correct: boolean; perPair?: boo
     const perPair = choice.pairs.map((p) => truth.get(p.player) === p.stat);
     return { correct: perPair.every(Boolean), perPair };
   }
-  if (item.type === "lifeline" && "knew" in choice) return { correct: choice.knew };
+  if (item.type === "lifeline" && "letters" in choice) return { correct: gradeLetters(lifelineAnswer(item), choice.letters).correct };
   return null;
 }
+
+const lifelineAnswer = (item: ItemRow) => (item.answer as { answer: string }).answer;

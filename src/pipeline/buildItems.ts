@@ -10,8 +10,9 @@ import { Lifeline, PairIt } from "../schemas.js";
 //              evidence of a VERIFIED fact, and only notable ones (20+ runs, or 1+ wickets): "0* off 0
 //              balls" is not a performance. Checks: every pair from a verified fact, 4 different
 //              players, 4 different stat values.
-//   Lifeline : answer (player or team) + one clue = a verified fact's statement with the answer's
-//              name replaced. Only notable facts (a RANK line, 30+ runs, 2+ wickets, or a team fact).
+//   Lifeline : a player's name (hidden, guessed letter by letter) + one clue = a verified fact's statement
+//              with the name replaced. Only notable facts (a RANK line, 30+ runs, 2+ wickets) that name a
+//              player. Never a team: a match has only 2, so it would be a coin toss, not a puzzle.
 //              Check: the clue must not contain any part of the answer's name.
 
 export type Built = { items: Omit<ItemRow, "difficulty" | "difficulty_parts">[]; dropped: { kind: string; why: string }[] };
@@ -67,7 +68,7 @@ export async function buildItemsForMatch(db: Db, sc: Scorecard): Promise<Built> 
   // Lifeline: one per answer, from the first (most interesting) verified fact about it.
   const seen = new Set<string>();
   for (const f of verified) {
-    const l = lifelineFrom(f, players, sc.teams);
+    const l = lifelineFrom(f, players);
     if ("why" in l) { dropped.push({ kind: "lifeline", why: `${f.id}: ${l.why}` }); continue; }
     if (seen.has(l.answer)) continue;
     seen.add(l.answer);
@@ -109,7 +110,7 @@ function pairPool(verified: FactRow[]): { player: string; stat: string; factId: 
 
 const MIN_PAIR_RUNS = 20;
 
-/** Is this fact worth a Lifeline? A ranking, a real innings or spell, or a team-level fact. */
+/** Is this fact worth a Lifeline? A ranking, or a real innings or spell. */
 function notable(f: FactRow): boolean {
   return f.evidence.some((line) => {
     if (/^(RANK |RESULT:|TOSS:|TOTAL )/.test(line)) return true;
@@ -119,18 +120,18 @@ function notable(f: FactRow): boolean {
   });
 }
 
-function lifelineFrom(f: FactRow, players: string[], teams: string[]): Lifeline | { why: string } {
+function lifelineFrom(f: FactRow, players: string[]): Lifeline | { why: string } {
   if (!notable(f)) return { why: "not notable enough for a clue (needs a ranking, 30+ runs or 2+ wickets)" };
-  // The answer is the first player named in the statement; a team only when no player is named
+  // The answer is the first player named in the statement
   // ("top scorer for South Africa Women: Sune Luus" is about Sune Luus, not the team).
   const firstOf = (names: string[]) => names
     .map((name) => ({ name, at: f.statement.indexOf(name) }))
     .filter((x) => x.at >= 0)
     .sort((a, b) => a.at - b.at || b.name.length - a.name.length)[0]?.name;
-  const answer = firstOf(players) ?? firstOf(teams);
-  if (!answer) return { why: "no player or team named in the fact" };
-  const answerKind = teams.includes(answer) ? "team" : "player";
-  const stand = answerKind === "team" ? "this team" : "this player";
+  const answer = firstOf(players);
+  if (!answer) return { why: "no player named in the fact (team answers are not used: only 2 options)" };
+  const answerKind = "player" as const;
+  const stand = "this player";
   // Capitalise only at the start of the sentence: "This player scored…" but "…was this player from India".
   const clue = f.statement
     .split(answer)
