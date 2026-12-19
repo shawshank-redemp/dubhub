@@ -1,9 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { openDb, storedForDuplicateCheck } from "../db.js";
+import { openDb, recordCall, storedForDuplicateCheck } from "../db.js";
 import { getScorecard } from "../ingest/cricket.js";
 import { parseScorecard, playersByTeam, roster, scorecardToText } from "../ingest/scorecard.js";
 import { poolsFrom } from "../pipeline/checks/options.js";
-import { checkerModel, checkerProvider, getUsage } from "../llm/client.js";
+import { checkerModel, checkerProvider, getUsage, setUsageListener } from "../llm/client.js";
 import { DUPLICATE_THRESHOLD } from "../pipeline/checks/duplicate.js";
 import { extractFacts } from "../pipeline/extractFacts.js";
 import { processFacts } from "../pipeline/processFact.js";
@@ -23,6 +23,7 @@ if (!matchId) {
 const started = Date.now();
 const runId = newRunId();
 const db = await openDb();
+setUsageListener((r) => recordCall(db, r)); // per-call tokens in llm_calls, for `npm run cost`
 
 // 1. Scorecard and facts.
 const sc = parseScorecard(await getScorecard(matchId));

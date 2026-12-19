@@ -1,5 +1,159 @@
 # NOTES
 
+## Phase 4: Scale and cost (2026-12-19, branch phase-4)
+
+### What was built
+- **Queue** (`src/queue/`): BullMQ on local Redis (`trivia-redis` container, port 6380, append-only file on).
+  Stages are `ingest -> extract -> write (batches of 5 facts) -> check (one question per job) -> store`, one queue each.
+  `npm run worker` starts a process that runs all stages (`WORKER_STAGES` and `WORKER_CONCURRENCY` can narrow it).
+- **Idempotency**: every job has a deterministic id (for example `check__<candidateId>`), so adding the same
+  job again is a no-op while it is queued. Each stage then does the same 4 steps:
+  read state -> skip what is already recorded -> write all effects in one DB transaction -> enqueue the next jobs.
+  Facts, candidates and questions use `INSERT OR IGNORE` on fixed ids; rejects use `INSERT ... WHERE NOT EXISTS`;
+  status changes are guarded (`WHERE status = 'written'`). Store takes a per-match Redis lock
+  (`SET NX PX` + compare-and-delete) around "duplicate check -> insert", so two workers can't both store near-twins.
+  The rule is that **effects happen exactly once and LLM calls happen at least once**: a job killed after
+  its LLM call but before its commit redoes the call.
+- New tables: `pipeline_matches` (one row per ingested match), `candidates` (one row per question attempt, with
+  status `written | checked | rejected | accepted | lifeline_only`), `llm_calls` (tokens and API time of every call).
+- **Rate limiter** (`src/queue/pacer.ts`): one "next call at" time per provider in Redis, updated by Lua scripts
+  that use Redis's clock, so all workers share one budget. `wait` reserves the next slot
+  (Gemini 1 call / 4 s, Groq 1 call / 2 s). After each Groq call its tokens are **charged**: the provider stays closed
+  for `tokens / 8000` minutes more. A 429 **pushes** the provider closed for its retry-after for every worker.
+  Retries: the client retries 429/5xx in process (it honours retry-after); if that fails, BullMQ retries the job
+  (5 attempts, exponential backoff from 2 s).
+- **Mock LLM** (`LLM_MOCK=1`, `src/llm/mock.ts`): fake replies that pass the real checks, lognormal latency
+  (medians extract 9.2 s, batched write 3.5 s, check 1.2 s, embed 0.4 s; taken from real runs), 5% 429s,
+  5% bad replies. Used only for crash and throughput tests.
+- Tools: `npm run test:crash`, `npm run bench:queue`, `npm run cost`, `npm run extract:only`.
+  The tests use their own Redis key prefix (`QUEUE_PREFIX=crash|bench`) and DB files, so they can't touch the real queue.
+
+### Bug found while measuring: Groq token budget overshoot (two fixes)
+The free-tier benchmark measures each provider's busiest 60 seconds against its limit, and it caught the limiter
+overshooting Groq's 8,000 tokens/min:
+1. **28,981 tokens in the busiest minute.** The token wait used `max(next, now + wait)`, so calls that finished
+   together shared one wait instead of adding up. Fix: `charge` adds (`next = max(next, now) + wait`);
+   a 429's retry-after still uses `max`.
+2. **Still 12,134 in the first minute** (steady state after that was ~7,400/min, under the limit). Jobs that start
+   together reserve their slots before any call has finished, so before any tokens are charged. Fix: a Groq slot now
+   books the call's estimated tokens (prompt characters / 4 + 300 for the reply); after the call only the
+   difference is charged.
+Result after both fixes (10 workers, 3 matches, free-tier limits): Groq's busiest minute **7,193 tokens / 8 calls**
+(limit 8,000); Groq tokens per clock minute over the run ranged 4,700-6,500. Gemini (1 call / 4 s): 16 call starts in its
+busiest 60 s, which is a window-edge effect of 4 s spacing (15-16 fit). Embedding calls are not paced (separate quota).
+The one-worker real India run was mostly unaffected (few calls in flight). The paid-like throughput runs below set
+1,000,000 tokens/min, where the token wait is under 60 ms, so they are not affected by these fixes either.
+
+### Crash safety (`npm run test:crash`, MOCK LLM)
+3 matches, two worker processes A and B (concurrency 2 each). When at least 15 questions exist and A is running
+at least 2 jobs, the script sends A `SIGKILL` (no cleanup) and restarts it. BullMQ sees A's jobs as stalled
+(lock 10 s) and runs them again. Then it checks 15 invariants and re-adds all 3 matches.
+
+| Run | Jobs active in A at kill | Facts | Questions | Rejected | Pending left | Duplicate rows | Re-add: new rows / new LLM calls |
+|---|---|---|---|---|---|---|---|
+| 1 | 4 (write, 2 check, store) | 60 | 52 | 10 | 0 | 0 | 0 / 0 |
+| 2 | 4 (2 write, 2 check) | 60 | 52 | 8 | 0 | 0 | 0 / 0 |
+| 3 (after pacer fix 1) | 5 (extract, 2 write, 2 check) | 60 | 53 | 9 | 0 | 0 | 0 / 0 |
+| 4 (after pacer fix 2) | 4 (2 write, 2 check) | 60 | 53 | 8 | 0 | 0 | 0 / 0 |
+
+Invariants include: every fact ends in exactly one outcome; no fact, question or candidate id twice; no two stored
+questions with the same text; every candidate decided; each killed job finished; and no LLM call label recorded
+twice. Caveat: a call cut off by the kill is never written to `llm_calls`, so the real cost of a crash is up to
+one extra LLM call per job in flight. The test can't see those calls.
+Files: `metrics/crash-test-2026-12-19T07-25-24-048Z.json`, `...07-46-02-015Z.json`, `...08-37-47-592Z.json` (runs 3 and 4 were 74 s and 52 s; run 3's file was deleted when I reran after fix 2; its numbers are from the console log).
+
+### Throughput (MOCK LLM numbers, not real model speed)
+15 matches (3 cached scorecards x 5 copies, about 264 questions), all enqueued at once. "Paid-like" limits mean
+1 call / 60 ms per provider. Time is from match ingest to question stored.
+
+| Workers | 5% mock 429s: q/min | p50 / p95 | 429 retries | no 429s: q/min | p50 / p95 |
+|---|---|---|---|---|---|
+| 1 | 26.8 | 275 s / 563 s | 36 | 36.5 | 221 s / 409 s |
+| 5 | 72.7 | 111 s / 205 s | 34 | 164.3 | 51 s / 90 s |
+| 10 | 82.5 | 121 s / 170 s | 38 | 281.8 | 34 s / 53 s |
+
+- Without 429s, throughput scales almost linearly (1 -> 10 workers = 7.7x): the work is waiting on I/O.
+- With 429s, 5 -> 10 workers adds little. Each 429 closes the provider for **all** workers for its retry-after
+  (mock: 1-3 s), and about 36 of them in a run of ~600 calls add up. That is the right behaviour on a real
+  provider (hammering after a 429 gets you blocked), so the cost of 429s grows with the worker count.
+- An earlier 6-match run showed 10 workers slower than 5 (59 vs 67 q/min). That workload was too small:
+  6 extractions of ~9 s each gate everything. Discarded; the 15-match runs above replace it.
+- **Free-tier limits** (Gemini 1/4 s, Groq 1/2 s and 8,000 tokens/min), 10 workers, 3 matches:
+  **53 questions in 629 s = 5.1 q/min**, scorecard -> stored p50 344 s, p95 603 s, 8 mock-429 retries.
+  (Before the limiter fixes, the same run did 22.3 q/min, by breaking the token limit.)
+  So on the free tier, more workers don't help: the provider limits are the bottleneck.
+Files: `metrics/bench-queue-2026-12-19T08-03-07-580Z.json` (5% 429s), `...08-13-00-541Z.json` (no 429s), `metrics/bench-queue-free-2026-12-19T08-36-50-278Z.json` (free tier).
+
+### Real run through the queue (India vs SL, real LLMs)
+1 worker, free-tier pacing, into `data/trivia-3b.db`: 24 facts -> **22 MCQs**, 1 lifeline_only, 1 duplicate
+(0.948 cosine: "overall top scorer of the match, 179" vs "top scorer for India, 179"). Took 4.5 min.
+Real Gemini 503 x2 and 429 x1 happened and were retried without losing anything.
+
+| Stage | Calls | Input tokens | Output tokens | Avg API time |
+|---|---|---|---|---|
+| extract (gemini-2.5-flash) | 1 | 2,431 | 1,961 | |
+| write, batches of 5 (gemini-2.5-flash) | 6 | 5,623 | 3,247 | 1.7 s |
+| check (Groq gpt-oss-120b) | 24 | 24,985 | 6,626 | 0.96 s |
+| embed (gemini-embedding-001) | 23 | | | |
+
+### Cost per 100 stored questions (real token counts, paid list prices)
+Prices (`src/cost/prices.ts`, checked 2026-12-19), USD per 1M tokens in / out:
+gemini-2.5-flash 0.30 / 2.50 (Vertex listing; thinking billed as output), gemini-embedding-001 0.15,
+gpt-oss-120b on Groq 0.15 / 0.60 (aggregators; one unverified report says 0.33 / 0.71, shown as a sensitivity column).
+USD -> INR 96.47 (20 Jul 2026, latest dated rate found).
+
+| Pipeline | LLM calls | Input tokens | Output tokens | ₹ / 100 questions | ₹ if Groq costs 0.33 / 0.71 |
+|---|---|---|---|---|---|
+| A. Original: 1 fact per write call, Gemini checker | 226 | 195,552 | 31,070 | **13.13** | 13.13 |
+| B. Batched writer (5 facts), Groq checker | 245* | 152,223 | 53,791 | **10.19** | 12.48 |
+| C. B + extraction with line numbers | 245* | 153,023 | 48,250 | **8.87** | 11.16 |
+
+\* B and C embed each question separately (the queue stores one question per job), so there are more embedding
+calls; LLM calls excluding embeddings fall from 222 to 141 per 100 questions.
+
+- Where the money goes in B: write ₹4.30, check ₹3.39, extract ₹2.47, embed ₹0.03. Batching the writer cut
+  write calls per 100 questions from 113 to 27 (A's write cost was ₹5.72).
+- A was re-run today (`data/cost-original.db`, `WRITE_BATCH_SIZE=1`, India): 25 facts -> 23 accepted. Its checker
+  now includes the trusted match context (~350 more input tokens per check than the true original).
+- C is B with the extraction stage taken from a separate line-refs run (3 matches), scaled per call.
+- Caveat: every gemini-2.5-flash call today reported 0 thinking tokens; earlier phases logged ~316 per write call.
+  If thinking comes back, A and B both cost more (it is billed as output).
+Files: `metrics/cost-2026-12-19T08-07-11-434Z.json`, `metrics/generate-r20261219-080120.json`.
+
+### Optimisation tested: line numbers instead of quoted snippets (extraction)
+`EXTRACT_LINE_REFS=1`: the scorecard is sent with numbered lines; the model returns line numbers and code looks
+up the text. Run once per variant on the same 3 matches (gemini-2.5-flash, real):
+
+| Variant | Input | Output | API time / call | Facts kept | Facts with a number or name missing from their lines |
+|---|---|---|---|---|---|
+| Quoted snippets | 7,208 | 5,369 | ~4.3 s | 68 (25 / 25 / 18) | 2 (one misspelled name, one "3+") |
+| Line numbers | 7,720 (+7%) | 2,591 (**-52%**) | ~2.3 s | 60 (21 / 19 / 20) | 1 ("3+") |
+
+- Output tokens halve because the model no longer copies the scorecard text back. Snippets can't be misquoted
+  any more, which removes the "snippet not found" reject class by construction.
+- Cost: fewer facts (60 vs 68) per call, single run each, so the difference could be noise.
+- First try failed the schema on one match (the model wrote `[[2]]`); nested lists are now flattened.
+- **Left off by default.** The golden eval tests only the checker, so it can't judge an extraction change;
+  this needs a review of the facts it produces (or an extraction golden set) before switching.
+
+### Golden eval
+No checker or writer prompt changed in Phase 4 (the writer batch size is an env setting; line refs are an off-by-default
+extraction flag). The checker currently in use is unchanged: **18/19 caught, 0/51 false rejections** (gpt-oss-120b, Phase 3b).
+Tested as a cheaper checker: **gpt-oss-20b: 17/19 caught, 0/51 false rejections** (missed real-6, which needs
+a tie-break, and real-q-3). Half the price, but one more planted error gets through, so **not adopted**.
+File: `metrics/eval-2026-12-19T07-41-16-029Z.json`.
+
+### How to run
+```
+npm run redis:up                     # trivia-redis on port 6380
+npm run worker                       # one or more, in separate terminals
+npm run queue -- add <matchId>       # also: status, wait
+npm run test:crash                   # kill/restart proof (mock LLM)
+npm run bench:queue -- 1 5 10 --copies 5   # add --free for free-tier limits
+npm run cost -- "A=data/cost-original.db" "B=data/trivia-3b.db"
+```
+
+
 ## Phase 3b: free-tier setup (batching, Groq checker, libSQL/Turso, Render) (2026-12-19, in progress)
 
 Constraint: free tiers only.

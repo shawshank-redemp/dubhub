@@ -98,6 +98,52 @@ CREATE TABLE IF NOT EXISTS answers (
 CREATE INDEX IF NOT EXISTS answers_item ON answers (item_id);
 CREATE INDEX IF NOT EXISTS answers_session ON answers (session_id);
 
+-- Queue pipeline state (Phase 4). Each stage reads this before doing work and writes its result in one
+-- transaction, so a retried or re-run job never repeats an effect.
+CREATE TABLE IF NOT EXISTS pipeline_matches (
+  match_id         TEXT PRIMARY KEY,
+  run_id           TEXT NOT NULL,              -- fixed at first ingest; re-runs reuse it (same fact ids)
+  ingested_at      TEXT NOT NULL,              -- scorecard read: the start of "scorecard -> stored"
+  extracted_at     TEXT,                       -- facts written (NULL = extraction still to do)
+  fact_count       INTEGER,
+  snippet_rejects  INTEGER
+);
+
+-- One row per question attempt: <factId>-q<attempt>, the same id used in questions / rejected.
+CREATE TABLE IF NOT EXISTS candidates (
+  id               TEXT PRIMARY KEY,
+  fact_id          TEXT NOT NULL,
+  match_id         TEXT NOT NULL,
+  attempt          INTEGER NOT NULL,
+  status           TEXT NOT NULL CHECK (status IN ('written', 'checked', 'rejected', 'accepted', 'lifeline_only')),
+  question_json    TEXT,                       -- NULL if the writer returned nothing usable
+  core_question    TEXT,
+  two_way          INTEGER NOT NULL DEFAULT 0, -- team / bat-or-bowl answer: Lifeline only if verified
+  passed_check     INTEGER NOT NULL DEFAULT 0, -- 1 = the correctness check accepted it
+  reason           TEXT,
+  explanation      TEXT,
+  checker_note     TEXT,
+  created_at       TEXT NOT NULL,
+  decided_at       TEXT
+);
+CREATE INDEX IF NOT EXISTS candidates_fact ON candidates (fact_id);
+CREATE INDEX IF NOT EXISTS candidates_match ON candidates (match_id);
+
+-- Every LLM / embedding call made by queue workers: tokens for the cost report, API time for latency.
+CREATE TABLE IF NOT EXISTS llm_calls (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  stage            TEXT NOT NULL,              -- extractFacts | writeQuestion | checkCorrectness | embed
+  label            TEXT NOT NULL,
+  provider         TEXT NOT NULL,
+  model            TEXT NOT NULL,
+  input_tokens     INTEGER NOT NULL,
+  output_tokens    INTEGER NOT NULL,
+  thinking_tokens  INTEGER NOT NULL,
+  api_ms           INTEGER NOT NULL,
+  mock             INTEGER NOT NULL,
+  created_at       TEXT NOT NULL
+);
+
 -- Playtest: one row per anonymous player (a random id kept in the browser's localStorage; nothing personal).
 CREATE TABLE IF NOT EXISTS players (
   id               TEXT PRIMARY KEY,
@@ -151,13 +197,15 @@ export async function openDb(file = DB_PATH): Promise<Db> {
     mkdirSync(path.dirname(file), { recursive: true });
     db = createClient({ url: `file:${file}` });
     await db.execute("PRAGMA journal_mode = WAL");
+    // Several worker processes share this file: wait for a lock instead of failing with SQLITE_BUSY.
+    await db.execute("PRAGMA busy_timeout = 10000");
   }
   await db.executeMultiple(SCHEMA);
   await migrate(db);
   return db;
 }
 
-const now = () => new Date().toISOString();
+export const now = () => new Date().toISOString();
 
 export async function insertQuestion(
   db: Db,
@@ -276,6 +324,14 @@ export async function insertAnswer(
     args: [a.itemId, a.playerId, JSON.stringify(a.choice), a.correct ? 1 : 0, Math.round(a.timeMs), now(), a.itemType, a.difficulty],
   });
   return Number(rs.lastInsertRowid);
+}
+
+/** One LLM / embedding call's usage (written by queue workers and by `generate`). */
+export async function recordCall(db: Db, r: { stage: string; label: string; provider: string; model: string; input: number; output: number; thinking: number; apiMs: number; mock: boolean }): Promise<void> {
+  await db.execute({
+    sql: `INSERT INTO llm_calls (stage, label, provider, model, input_tokens, output_tokens, thinking_tokens, api_ms, mock, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [r.stage, r.label, r.provider, r.model, r.input, r.output, r.thinking, r.apiMs, r.mock ? 1 : 0, now()],
+  });
 }
 
 /** First-visit answer. Upsert: answering again (e.g. after clearing the page) keeps one row per player. */

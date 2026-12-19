@@ -1,0 +1,48 @@
+{
+  "runId": "r20261219-080120",
+  "matchId": "09dba477-11e4-436f-888a-f50d835de2be",
+  "checkerModel": "gemini-2.5-flash",
+  "checkerProvider": "main",
+  "duplicateThreshold": 0.92,
+  "factsProposed": 26,
+  "factsKept": 25,
+  "snippetNotFound": 0,
+  "rankingWithoutRankLine": 0,
+  "questionAttempts": 26,
+  "acceptedFirstTry": 23,
+  "acceptedOnRetry": 0,
+  "accepted": 23,
+  "lifelineOnly": 1,
+  "factsVerified": 24,
+  "rejectedFinal": 1,
+  "passRateFirstTry": 0.92,
+  "passRateFinal": 0.92,
+  "rejectsByReasonAllAttempts": {
+    "bad_format": 0,
+    "bad_options": 2,
+    "wrong_answer": 0,
+    "ambiguous": 0,
+    "duplicate": 0
+  },
+  "rejectsByReasonFinal": {
+    "bad_format": 0,
+    "bad_options": 1,
+    "wrong_answer": 0,
+    "ambiguous": 0,
+    "duplicate": 0
+  },
+  "storedQuestionsBefore": 0,
+  "llmCalls": 51,
+  "inputTokens": 44539,
+  "outputTokens": 7146,
+  "thinkingTokens": 0,
+  "embeddingCalls": 1,
+  "byProvider": {
+    "main": {
+      "calls": 51,
+      "inputTokens": 44539,
+      "outputTokens": 7146
+    }
+  },
+  "seconds": 285.055
+}

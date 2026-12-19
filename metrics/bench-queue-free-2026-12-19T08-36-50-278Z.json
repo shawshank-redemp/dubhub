@@ -1,0 +1,41 @@
+{
+  "llm": "MOCK (src/llm/mock.ts): not real model latency or quality",
+  "limits": "free tier: Gemini 1 call / 4 s, Groq 1 call / 2 s and 8,000 tokens/min",
+  "mockMediansMs": {
+    "extract": 9200,
+    "write5": 3500,
+    "check": 1200,
+    "embed": 400
+  },
+  "mock429Rate": 0.05,
+  "mockFlakyRate": 0.05,
+  "workload": "3 cached matches x 1 copies, enqueued at once",
+  "results": [
+    {
+      "workers": 10,
+      "finished": true,
+      "matches": 3,
+      "facts": 60,
+      "questionsStored": 53,
+      "seconds": 629,
+      "questionsPerMin": 5.1,
+      "scorecardToStoredSec": {
+        "p50": 344.1,
+        "p95": 602.9,
+        "max": 629
+      },
+      "retries429": 8,
+      "calls": "checkCorrectness=65 embed=53 extractFacts=3 writeQuestion=19",
+      "peak60s": {
+        "main": {
+          "calls": 17,
+          "tokens": 30439
+        },
+        "groq": {
+          "calls": 8,
+          "tokens": 7193
+        }
+      }
+    }
+  ]
+}

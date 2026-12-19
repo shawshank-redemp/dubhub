@@ -20,13 +20,22 @@
     "dev:web": "vite --config web/vite.config.ts",
     "serve": "tsx src/server/main.ts",
     "start": "tsx src/server/main.ts",
-    "seed": "tsx src/cli/seed.ts"
+    "seed": "tsx src/cli/seed.ts",
+    "redis:up": "docker start trivia-redis 2>/dev/null || docker run -d --name trivia-redis -p 6380:6379 redis:7-alpine redis-server --appendonly yes",
+    "worker": "tsx src/queue/worker.ts",
+    "queue": "tsx src/cli/queue.ts",
+    "test:crash": "QUEUE_PREFIX=crash tsx src/cli/crashTest.ts",
+    "bench:queue": "QUEUE_PREFIX=bench tsx src/cli/benchQueue.ts",
+    "cost": "tsx src/cli/cost.ts",
+    "extract:only": "tsx src/cli/extractOnly.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
     "@libsql/client": "^0.18.0",
+    "bullmq": "^6.7.16",
     "dotenv": "^18.0.10",
     "hono": "^5.0.3",
+    "ioredis": "^6.2.0",
     "openai": "^7.79.0",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"

@@ -1,0 +1,93 @@
+{
+  "llm": "MOCK (src/llm/mock.ts): not real model latency or quality",
+  "limits": "paid-tier-like: 1 call / 60 ms per provider (~1,000/min)",
+  "mockMediansMs": {
+    "extract": 9200,
+    "write5": 3500,
+    "check": 1200,
+    "embed": 400
+  },
+  "mock429Rate": 0.05,
+  "mockFlakyRate": 0.05,
+  "workload": "3 cached matches x 5 copies, enqueued at once",
+  "results": [
+    {
+      "workers": 1,
+      "finished": true,
+      "matches": 15,
+      "facts": 300,
+      "questionsStored": 264,
+      "seconds": 592,
+      "questionsPerMin": 26.8,
+      "scorecardToStoredSec": {
+        "p50": 275.3,
+        "p95": 563.3,
+        "max": 591
+      },
+      "retries429": 36,
+      "calls": "checkCorrectness=306 embed=264 extractFacts=15 writeQuestion=87",
+      "peak60s": {
+        "main": {
+          "calls": 25,
+          "tokens": 50517
+        },
+        "groq": {
+          "calls": 46,
+          "tokens": 42314
+        }
+      }
+    },
+    {
+      "workers": 5,
+      "finished": true,
+      "matches": 15,
+      "facts": 300,
+      "questionsStored": 265,
+      "seconds": 219,
+      "questionsPerMin": 72.7,
+      "scorecardToStoredSec": {
+        "p50": 110.6,
+        "p95": 205.4,
+        "max": 219
+      },
+      "retries429": 34,
+      "calls": "checkCorrectness=300 embed=265 extractFacts=15 writeQuestion=78",
+      "peak60s": {
+        "main": {
+          "calls": 74,
+          "tokens": 112920
+        },
+        "groq": {
+          "calls": 114,
+          "tokens": 105228
+        }
+      }
+    },
+    {
+      "workers": 10,
+      "finished": true,
+      "matches": 15,
+      "facts": 300,
+      "questionsStored": 264,
+      "seconds": 192,
+      "questionsPerMin": 82.5,
+      "scorecardToStoredSec": {
+        "p50": 121.3,
+        "p95": 170.1,
+        "max": 192
+      },
+      "retries429": 38,
+      "calls": "checkCorrectness=303 embed=264 extractFacts=15 writeQuestion=86",
+      "peak60s": {
+        "main": {
+          "calls": 65,
+          "tokens": 124350
+        },
+        "groq": {
+          "calls": 151,
+          "tokens": 139380
+        }
+      }
+    }
+  ]
+}

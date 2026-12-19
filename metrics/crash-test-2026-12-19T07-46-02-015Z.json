@@ -1,0 +1,112 @@
+{
+  "llm": "MOCK",
+  "activeAtKill": [
+    "write:write__c01bee15-ee17-456a-bf86-f90fccff1422__1__c01bee15-ee17-456a-bf86-f90fccff1422-r20261219-074438-f19",
+    "write:write__09dba477-11e4-436f-888a-f50d835de2be__1__09dba477-11e4-436f-888a-f50d835de2be-r20261219-074438-f1",
+    "check:check__c01bee15-ee17-456a-bf86-f90fccff1422-r20261219-074438-f7-q1",
+    "check:check__c01bee15-ee17-456a-bf86-f90fccff1422-r20261219-074438-f9-q1"
+  ],
+  "before": {
+    "facts": 40,
+    "questions": 0,
+    "rejected": 1,
+    "attempts": 15,
+    "lifelineOnly": 0,
+    "llmCalls": 6
+  },
+  "afterRun": {
+    "facts": 60,
+    "questions": 52,
+    "rejected": 8,
+    "attempts": 66,
+    "lifelineOnly": 6,
+    "llmCalls": 135
+  },
+  "afterRerun": {
+    "facts": 60,
+    "questions": 52,
+    "rejected": 8,
+    "attempts": 66,
+    "lifelineOnly": 6,
+    "llmCalls": 135
+  },
+  "repeated": [],
+  "checks": [
+    {
+      "name": "run finished (no pending fact, no waiting/active job)",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "no fact left pending",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "facts written once per match (count = recorded fact_count)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "no fact statement stored twice in a match",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "at most one stored question per fact",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "stored questions = facts with outcome mcq",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "no rejected row recorded twice",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "every question attempt decided (none stuck in written/checked)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "at most 2 attempts per fact",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "every rejected attempt has a rejected row",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "fact outcome matches its last attempt",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "no job failed permanently",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "jobs A was running when killed were finished by a worker",
+      "ok": true,
+      "detail": "4 jobs, 0 unfinished"
+    },
+    {
+      "name": "re-run: no new facts, questions, rejects, attempts",
+      "ok": true,
+      "detail": "{\"facts\":60,\"questions\":52,\"rejected\":8,\"attempts\":66,\"lifelineOnly\":6,\"llmCalls\":135}"
+    },
+    {
+      "name": "re-run: no new LLM calls",
+      "ok": true,
+      "detail": "135 -> 135"
+    }
+  ],
+  "ok": true
+}

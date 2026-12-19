@@ -46,15 +46,40 @@ Skip trivial facts: extras, wides and no-balls, low tail-end scores, unremarkabl
 
 Reply as: {"facts": [{"statement": "...", "sourceSnippets": ["<full line>", "..."]}]}`;
 
+// Cost optimisation (EXTRACT_LINE_REFS=1, off by default): the scorecard is sent with numbered lines and
+// the model cites line numbers instead of copying each evidence line out in full. Code maps the numbers
+// back to the exact lines, so every check below is unchanged (a number with no line = snippet_not_found).
+const LINE_REFS = process.env.EXTRACT_LINE_REFS === "1";
+// Seen in a real run: the model echoed the "[n]" notation and returned [[2]] instead of [2]. Accept and flatten
+// that shape; every number is still checked against the real lines below.
+const LineNumbers = z.array(z.union([z.number().int(), z.array(z.number().int())])).min(1).transform((xs) => xs.flat());
+const ExtractReplyRefs = z.object({ facts: z.array(z.object({ statement: z.string().min(1), lines: LineNumbers })) });
+const SYSTEM_REFS = SYSTEM
+  .replace(/- sourceSnippets: .*\n/, "- lines: the numbers (shown in [brackets]) of every scorecard line needed to prove the fact.\n")
+  .replace("and quote exactly that line", "and cite exactly that line")
+  .replace(/Reply as: .*$/, `Reply as: {"facts": [{"statement": "...", "lines": [<line numbers>]}]}`);
+
+/** The prompt in use (for inspection and metrics). */
+export const extractionPrompt = () => (LINE_REFS ? SYSTEM_REFS : SYSTEM);
+
+/** "[1] MATCH: ...", blank lines kept but not numbered, so [n] is card.lines[n - 1]. */
+export function numbered(card: ScorecardText): string {
+  let n = 0;
+  return card.text.split("\n").map((l) => (l.length ? `[${++n}] ${l}` : "")).join("\n");
+}
+
+async function drafts(matchId: string, card: ScorecardText): Promise<FactDraft[]> {
+  if (!LINE_REFS) {
+    const reply = await callJson({ label: `extractFacts:${matchId}`, system: SYSTEM, user: `Scorecard:\n\n${card.text}`, schema: ExtractReply, temperature: 0 });
+    return reply.facts;
+  }
+  const reply = await callJson({ label: `extractFacts:${matchId}`, system: SYSTEM_REFS, user: `Scorecard:\n\n${numbered(card)}`, schema: ExtractReplyRefs, temperature: 0 });
+  return reply.facts.map((f) => ({ statement: f.statement, sourceSnippets: f.lines.map((n) => card.lines[n - 1] ?? `(no line ${n})`) }));
+}
+
 /** runId keeps ids unique across runs: the LLM numbers facts differently each run, so "f3" alone is not stable. */
 export async function extractFacts(matchId: string, card: ScorecardText, runId: string): Promise<ExtractResult> {
-  const reply = await callJson({
-    label: "extractFacts",
-    system: SYSTEM,
-    user: `Scorecard:\n\n${card.text}`,
-    schema: ExtractReply,
-    temperature: 0,
-  });
+  const reply = { facts: await drafts(matchId, card) };
 
   // Exact whole-line match (after trimming spaces). Stricter than a substring check:
   // a snippet like "112" would be "in" the text but proves nothing.

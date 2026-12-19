@@ -1,0 +1,180 @@
+{
+  "prices": {
+    "gemini-2.5-flash": {
+      "input": 0.3,
+      "output": 2.5
+    },
+    "gemini-embedding-001": {
+      "input": 0.15,
+      "output": 0
+    },
+    "gemini-3.1-flash-lite": {
+      "input": 0.25,
+      "output": 1.5
+    },
+    "openai/gpt-oss-120b": {
+      "input": 0.15,
+      "output": 0.6
+    },
+    "openai/gpt-oss-20b": {
+      "input": 0.075,
+      "output": 0.3
+    }
+  },
+  "groq120bHigh": {
+    "input": 0.33,
+    "output": 0.71
+  },
+  "usdInr": 96.47,
+  "per100": [
+    {
+      "run": "A-original",
+      "questions": 23,
+      "calls": 226,
+      "inputTokens": 195552,
+      "outputTokens": 31070,
+      "thinkingTokens": 0,
+      "usd": 0.1361,
+      "inr": 13.13,
+      "inrIfGroqHigher": 13.13
+    },
+    {
+      "run": "B-batched-writer",
+      "questions": 22,
+      "calls": 245,
+      "inputTokens": 152223,
+      "outputTokens": 53791,
+      "thinkingTokens": 0,
+      "usd": 0.1056,
+      "inr": 10.19,
+      "inrIfGroqHigher": 12.48
+    },
+    {
+      "run": "B-batched-writer + line-refs extraction",
+      "questions": 22,
+      "calls": 245,
+      "inputTokens": 153023,
+      "outputTokens": 48250,
+      "thinkingTokens": 0,
+      "usd": 0.092,
+      "inr": 8.87,
+      "inrIfGroqHigher": 11.16
+    }
+  ],
+  "runs": [
+    {
+      "name": "A-original",
+      "questions": 23,
+      "stages": {
+        "checkCorrectness": {
+          "calls": 24,
+          "input": 22816,
+          "output": 1977,
+          "thinking": 0,
+          "usd": 0.011787299999999999,
+          "usdHigh": 0.011787299999999999
+        },
+        "embed": {
+          "calls": 1,
+          "input": 438,
+          "output": 0,
+          "thinking": 0,
+          "usd": 0.0000657,
+          "usdHigh": 0.0000657
+        },
+        "extractFacts": {
+          "calls": 1,
+          "input": 2431,
+          "output": 2030,
+          "thinking": 0,
+          "usd": 0.0058043,
+          "usdHigh": 0.0058043
+        },
+        "writeQuestion": {
+          "calls": 26,
+          "input": 19292,
+          "output": 3139,
+          "thinking": 0,
+          "usd": 0.013635099999999999,
+          "usdHigh": 0.013635099999999999
+        }
+      }
+    },
+    {
+      "name": "B-batched-writer",
+      "questions": 22,
+      "stages": {
+        "checkCorrectness": {
+          "calls": 24,
+          "input": 24985,
+          "output": 6626,
+          "thinking": 0,
+          "usd": 0.00772335,
+          "usdHigh": 0.012949510000000003
+        },
+        "embed": {
+          "calls": 23,
+          "input": 450,
+          "output": 0,
+          "thinking": 0,
+          "usd": 0.0000675,
+          "usdHigh": 0.0000675
+        },
+        "extractFacts": {
+          "calls": 1,
+          "input": 2431,
+          "output": 1961,
+          "thinking": 0,
+          "usd": 0.0056318,
+          "usdHigh": 0.0056318
+        },
+        "writeQuestion": {
+          "calls": 6,
+          "input": 5623,
+          "output": 3247,
+          "thinking": 0,
+          "usd": 0.0098044,
+          "usdHigh": 0.0098044
+        }
+      }
+    },
+    {
+      "name": "B-batched-writer + line-refs extraction",
+      "questions": 22,
+      "stages": {
+        "checkCorrectness": {
+          "calls": 24,
+          "input": 24985,
+          "output": 6626,
+          "thinking": 0,
+          "usd": 0.00772335,
+          "usdHigh": 0.012949510000000003
+        },
+        "embed": {
+          "calls": 23,
+          "input": 450,
+          "output": 0,
+          "thinking": 0,
+          "usd": 0.0000675,
+          "usdHigh": 0.0000675
+        },
+        "extractFacts": {
+          "calls": 1,
+          "input": 2607,
+          "output": 742,
+          "thinking": 0,
+          "usd": 0.0026371,
+          "usdHigh": 0.0026371
+        },
+        "writeQuestion": {
+          "calls": 6,
+          "input": 5623,
+          "output": 3247,
+          "thinking": 0,
+          "usd": 0.0098044,
+          "usdHigh": 0.0098044
+        }
+      }
+    }
+  ]
+}

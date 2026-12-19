@@ -12,7 +12,8 @@ import { Question, type Fact } from "../schemas.js";
 // batch instead of once per fact. Each question in the reply is validated on its own, so one bad
 // item does not spoil the other four; a missing or invalid one counts as a failed write for its fact.
 
-export const BATCH_SIZE = 5;
+// WRITE_BATCH_SIZE=1 reproduces the original one-question-per-call writer (used only to measure cost).
+export const BATCH_SIZE = Number(process.env.WRITE_BATCH_SIZE ?? 5);
 
 const WriteReply = z.object({
   question: z.string().min(1),
