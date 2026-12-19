@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { callJson } from "../llm/client.js";
+import { callJson, LlmReplyError } from "../llm/client.js";
 import { Question, type Fact } from "../schemas.js";
 
 // One fact -> one multiple-choice question.
@@ -7,6 +7,12 @@ import { Question, type Fact } from "../schemas.js";
 // them and computes answerIndex. LLMs tend to put the right answer in the same
 // slot (often first), and a feed where "A is usually right" is broken. A shuffle
 // in code makes the position random and the index right by construction.
+//
+// Batched: up to BATCH_SIZE facts per call. The match header and player lists are sent once per
+// batch instead of once per fact. Each question in the reply is validated on its own, so one bad
+// item does not spoil the other four; a missing or invalid one counts as a failed write for its fact.
+
+export const BATCH_SIZE = 5;
 
 const WriteReply = z.object({
   question: z.string().min(1),
@@ -21,10 +27,10 @@ export type MatchContext = {
   players: string; // one line per team, from playersByTeam()
 };
 
-const SYSTEM = `You write one multiple-choice cricket trivia question from one fact. You reply only with JSON.
+const SYSTEM = `You write multiple-choice cricket trivia questions. You get one or more facts, each with an id; write exactly one question per fact. You reply only with JSON.
 
-Rules:
-- The question must be answerable from the fact alone, and the correct answer must match the fact exactly.
+Rules (for each question):
+- The question must be answerable from its own fact alone, and the correct answer must match that fact exactly.
 - The question must stand on its own in a trivia feed: name the match (both teams and the tournament) in the question.
 - Do not reveal the answer in the question.
 - Wrong answers must be plausible and the same kind of thing as the correct answer:
@@ -40,31 +46,57 @@ Rules:
 
 - answerRole: what the correct answer is: "batter", "bowler", "fielder" (a catcher), "team", "number" or "other".
 
-Reply as: {"question": "...", "coreQuestion": "...", "answerRole": "...", "correctAnswer": "...", "wrongAnswers": ["...", "...", "..."]}`;
+Reply as: {"questions": [{"id": "<fact id>", "question": "...", "coreQuestion": "...", "answerRole": "...", "correctAnswer": "...", "wrongAnswers": ["...", "...", "..."]}, ...]}
+with exactly one question per fact, in the same order.`;
 
 /** The question, plus its match-free core used by the duplicate check. */
 export type AnswerRole = z.infer<typeof WriteReply>["answerRole"];
 export type Written = { question: Question; coreQuestion: string; answerRole: AnswerRole };
 
+const BatchReply = z.object({ questions: z.array(z.unknown()) });
+const ItemReply = WriteReply.extend({ id: z.string() });
+
+/** One fact (a batch of one). Throws LlmReplyError if the reply has no usable question. */
 export async function writeQuestion(fact: Fact, ctx: MatchContext, attempt = 1): Promise<Written> {
+  const out = (await writeQuestions([fact], ctx, attempt))[0]!;
+  if ("error" in out) throw new LlmReplyError(out.error);
+  return out;
+}
+
+/** Write one question per fact, BATCH_SIZE facts per LLM call. One result per fact, in order. */
+export async function writeQuestions(facts: Fact[], ctx: MatchContext, attempt = 1): Promise<(Written | { error: string })[]> {
+  const out: (Written | { error: string })[] = [];
+  for (let i = 0; i < facts.length; i += BATCH_SIZE) out.push(...(await writeChunk(facts.slice(i, i + BATCH_SIZE), ctx, attempt)));
+  return out;
+}
+
+async function writeChunk(facts: Fact[], ctx: MatchContext, attempt: number): Promise<(Written | { error: string })[]> {
+  const list = facts.map((f, i) => `### Fact f${i + 1}\n${f.statement}\nEvidence lines:\n${f.sourceSnippets.join("\n")}`).join("\n\n");
   const reply = await callJson({
-    label: `writeQuestion:${fact.id}-q${attempt}`,
+    label: `writeQuestion:${facts.length === 1 ? facts[0]!.id : `${facts[0]!.id}+${facts.length - 1}`}-q${attempt}`,
     system: SYSTEM,
-    user: `Match: ${ctx.header}\n\nPlayers in this match (by role):\n${ctx.players}\n\nFact: ${fact.statement}\n\nEvidence lines:\n${fact.sourceSnippets.join("\n")}`,
-    schema: WriteReply,
+    user: `Match: ${ctx.header}\n\nPlayers in this match (by role):\n${ctx.players}\n\n${list}`,
+    schema: BatchReply,
     temperature: 0.7,
   });
 
-  const options = shuffle([reply.correctAnswer, ...reply.wrongAnswers]);
-  const question = Question.parse({
-    id: `${fact.id}-q${attempt}`,
-    factId: fact.id,
-    category: "cricket",
-    question: reply.question,
-    options,
-    answerIndex: options.indexOf(reply.correctAnswer),
+  const byId = new Map<string, z.infer<typeof ItemReply>>();
+  const problems: string[] = [];
+  for (const q of reply.questions) {
+    const p = ItemReply.safeParse(q);
+    if (p.success) byId.set(p.data.id, p.data);
+    else problems.push(p.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
+  }
+  return facts.map((fact, i) => {
+    const r = byId.get(`f${i + 1}`);
+    if (!r) return { error: `writer reply had no valid question for f${i + 1}${problems.length ? ` (schema: ${problems.join(" | ")})` : ""}` };
+    const options = shuffle([r.correctAnswer, ...r.wrongAnswers]);
+    const parsed = Question.safeParse({
+      id: `${fact.id}-q${attempt}`, factId: fact.id, category: "cricket", question: r.question, options, answerIndex: options.indexOf(r.correctAnswer),
+    });
+    if (!parsed.success) return { error: `question failed schema: ${parsed.error.issues.map((x) => `${x.path.join(".")}: ${x.message}`).join("; ")}` };
+    return { question: parsed.data, coreQuestion: r.coreQuestion, answerRole: r.answerRole };
   });
-  return { question, coreQuestion: reply.coreQuestion, answerRole: reply.answerRole };
 }
 
 // Fisher-Yates shuffle (unbiased). Returns a new array.

@@ -24,10 +24,10 @@ const AnswerBody = z.object({
   ]),
 });
 
-export function createApp(db: Db): Hono {
+export async function createApp(db: Db): Promise<Hono> {
   const app = new Hono();
-  // Items change only on deploy, so they are read once.
-  const items = allItems(db);
+  // Items change only on deploy, so they are read once (one query at start, none per request).
+  const items = await allItems(db);
   const byId = new Map(items.map((i) => [i.id, i]));
 
   app.get("/health", (c) => c.json({ ok: true, items: items.length }));
@@ -47,11 +47,11 @@ export function createApp(db: Db): Hono {
 
     const graded = grade(item, body.data.choice);
     if (!graded) return c.json({ error: `choice does not fit a ${item.type} item` }, 400);
-    const id = insertAnswer(db, { itemId: item.id, sessionId: body.data.sessionId, choice: body.data.choice, correct: graded.correct, timeMs: body.data.timeMs });
+    const id = await insertAnswer(db, { itemId: item.id, sessionId: body.data.sessionId, choice: body.data.choice, correct: graded.correct, timeMs: body.data.timeMs });
     return c.json({ answerId: id, ...graded, answer: item.answer, explanation: item.explanation });
   });
 
-  app.get("/stats", (c) => c.json(answerStats(db)));
+  app.get("/stats", async (c) => c.json(await answerStats(db)));
   return app;
 }
 

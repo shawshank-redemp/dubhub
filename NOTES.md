@@ -1,5 +1,115 @@
 # NOTES
 
+## Phase 3b: free-tier setup (batching, Groq checker, libSQL/Turso, Render) (2026-12-19, in progress)
+
+Constraint: free tiers only.
+- The first attempt, with a batched checker, made the golden eval worse, so I stopped as the brief requires.
+- The fix: the checker went back to 1 question per call, with trusted match context. That passes the gate (18/19, 0/51).
+- Matches are processed over several days on Groq's free quota.
+
+### Golden eval: batched Groq checker vs the old setup (STOP condition hit)
+
+| setup | errors caught | false rejections | LLM calls | in | out | time |
+|---|---:|---:|---:|---:|---:|---:|
+| before: gemini-2.5-flash, 1 question per call | 18/19 | **0/51** | 68 | 50,381 | 6,628 | 280 s |
+| after: groq openai/gpt-oss-120b, 5 per call | 18/19 | **3/51** | 14 | 23,610 | 15,829 | 298 s |
+
+Files: `metrics/eval-2026-12-19T03-17-51-553Z.json` (before), `metrics/eval-2026-12-19T04-36-24-344Z.json` (after).
+
+What went wrong (from the checker's own reasoning):
+1. **Batching leaks evidence between items.** `planted-8` (planted error: its evidence holds only
+   Mumbai's batters, so "top scorer of the match" cannot be proven) was passed. The checker cited
+   J&K scores 37, 61, 27 and 34, which exist only in `planted-5`, the item before it in the same
+   batch. The prompt says "judge each item only from its own evidence"; the model did not follow it.
+   This is a structural risk of batching the checker, not a one-off.
+2. **All 3 false rejections are "false premise" on things outside the evidence lines.**
+   - `good-llm-f1` and `good-llm-f2`: the question names the tournament, venue and date. The answers
+     were judged correct, but premiseTrue was false.
+   - `good-code-27`: the question says "which Jammu and Kashmir bowler". The evidence is a
+     "BAT Mumbai" line, so the bowler's team must be inferred and is not stated.
+   - gpt-oss reads "everything the question states must be true per the evidence" more literally
+     than Gemini did.
+3. The old setup's one miss (`real-q-3`) is now caught. The new setup's miss is `planted-8` (point 1).
+4. Output tokens went up 2.4x: gpt-oss writes longer reasoning. Calls went down 4.9x (68 -> 14).
+
+Groq free-tier limits measured from response headers (openai/gpt-oss-120b): 100 requests/day,
+8,000 tokens/min. An unbatched eval is 66 checker calls, so one eval plus three matches does not fit
+into one day on one Groq model without batching.
+
+### Golden eval on the final setup: Groq checker, 1 per call, trusted context (gate passed)
+
+| setup | errors caught | false rejections | LLM calls | in | out | time |
+|---|---:|---:|---:|---:|---:|---:|
+| before: gemini-2.5-flash, 1 per call | 18/19 | 0/51 | 68 | 50,381 | 6,628 | 280 s |
+| groq gpt-oss-120b, 5 per call (rejected) | 18/19 | 3/51 | 14 | 23,610 | 15,829 | 298 s |
+| **now: groq gpt-oss-120b, 1 per call + trusted context** | **18/19** | **0/51** | 68 | 76,144 | 27,225 | 834 s |
+
+File: `metrics/eval-2026-12-19T06-01-51-859Z.json`.
+- `planted-8` (the evidence leak) is caught again: with one question per call there is nothing to leak.
+- All 3 earlier false rejections now pass. The tournament, venue and bowler's team are confirmed from
+  the trusted context.
+- The one miss is `real-q-3`, the same item the old Gemini checker missed. The question asks "top
+  scorer of J&K and Mumbai and the match", which is a false premise because no single player is all
+  three. The checker answered "top scorer of the match" (correct, Raghuvanshi 112) and did not flag the
+  confused wording. It is a known weak spot; I did not add a rule for this item.
+- Cost: input tokens are about 1.5x the old setup, because each call now carries the context (about
+  +350 tokens). gpt-oss writes about 4x the output tokens of gemini-2.5-flash. Time is 834 s because of
+  Groq's 8,000 tokens/min pacing.
+
+### Decision: writing is batched, verification is not
+Checker batching leaked evidence across questions: `planted-8` passed because the checker used
+numbers from another item in the same call (see point 1 above). A checker that can see other
+questions' evidence is not an independent check, whatever the prompt says. So:
+- **Writer:** Gemini 2.5-flash, 5 facts per call (batched). A leak here is harmless, because every
+  question it writes is checked afterwards.
+- **Checker:** Groq `openai/gpt-oss-120b`, **1 question per call** (isolated). It is a different
+  model family from the writer.
+- **Trusted context for the checker:** the match header (teams, tournament, venue, date) and the
+  per-team "batted / bowled" player lists. Both come from the scorecard in code, not from the writer.
+  The prompt says this context may confirm only those details; every stat must still come from the
+  evidence lines, and the player lists hold no numbers. This is a general fix for "the question names
+  the tournament, but the evidence doesn't". It was not tuned to any golden item, and the golden set
+  was not changed.
+- Cost: about 66 Groq calls per eval and about 1 per question in a match. With 100 requests/day on the
+  free tier, the 3 matches are spread over several days.
+
+### Deploy seed (Render + Turso)
+- `data/seed/items.json` now holds **India vs Sri Lanka only**: 31 items (18 MCQ, 1 Pair It,
+  12 Lifeline), all written and checked by gemini-2.5-flash.
+  - Built with `SEED_MATCHES=09dba477-11e4-436f-888a-f50d835de2be npm run build:items -- 09dba477-11e4-436f-888a-f50d835de2be`.
+  - 0 LLM calls: all 31 ratings were reused. The items are byte-identical to that match's items in
+    the previous seed.
+  - Difficulty: 0.0-0.2: 14, 0.2-0.4: 12, 0.4-0.6: 5.
+- SA W vs India W items (made with gemini-3-flash-preview) are left out of the seed until that match
+  is reprocessed on the new setup. They are still in the local bank, but not exported.
+- `SEED_MATCHES` (comma list) limits only the export; the bank keeps everything.
+- Dry run of `npm run seed` into a scratch local file: 0 before, 31 after. Turso was not touched.
+
+### Calls and tokens per match: baseline (unbatched, before)
+- J&K vs Mumbai (`metrics/generate-r20261219-031936.json`, complete run, 19 facts):
+  - 39 LLM calls (1 extract + 19 write + 19 check), in=24,817, out=4,856;
+  - 19 embedding calls.
+- Per question, unbatched: write about 690 in / 110 out, check about 650 in / 65 out, one call each.
+  Measured over 24 writes and 22 checks of the India vs Sri Lanka run.
+- After (batched): not measured yet. The writer is on Gemini, which is out of free quota until
+  08:00 UTC, and the run is on hold because of the eval.
+
+### Built and tested so far
+- Batched writer (5 facts per call). The checker was batched too, then put back to 1 per call (see
+  the decision above). The accept rule (`decide`) is unchanged. The pipeline runs in rounds: round 2 is the one retry. There is one embedding call per
+  round instead of one per question.
+- Groq provider: `LLM_CHECKER_PROVIDER=groq`, `GROQ_API_KEY`. Calls are paced per provider; Groq is
+  paced by tokens used (`GROQ_TPM`). The retry parser handles Groq's "try again in 14m24s" format,
+  plus retry-after headers.
+- libSQL (`@libsql/client`) replaces better-sqlite3, with the same schema.
+  - `DB_TARGET=local` (default, file) or `turso` (explicit only).
+  - The server no longer seeds. `npm run seed` syncs items to the selected database.
+  - Tested: the old bank reads back identically (44 items, 0 LLM calls on rebuild, embeddings intact,
+    3072 dims). Seed is idempotent. Answers survive a server restart.
+  - Turso was checked with one read-only `SELECT 1`: reachable, about 0.7 s, region
+    aws-ap-southeast-1, no tables. Nothing was written to it.
+
+
 ## Phase 3: Score and serve (2026-12-19)
 
 Goal: a live demo link for dubdub. Mixed feed (MCQ + Pair It + Lifeline), each item with an

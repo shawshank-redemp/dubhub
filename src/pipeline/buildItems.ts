@@ -16,8 +16,8 @@ import { Lifeline, PairIt } from "../schemas.js";
 
 export type Built = { items: Omit<ItemRow, "difficulty" | "difficulty_parts">[]; dropped: { kind: string; why: string }[] };
 
-export function buildItemsForMatch(db: Db, sc: Scorecard): Built {
-  const facts = factsForMatch(db, sc.id);
+export async function buildItemsForMatch(db: Db, sc: Scorecard): Promise<Built> {
+  const facts = await factsForMatch(db, sc.id);
   const verified = facts.filter((f) => f.verified);
   const verifiedIds = new Set(verified.map((f) => f.id));
   const players = [...roster(sc).values()].flatMap((r) => [...r.batted, ...r.bowled]);
@@ -28,7 +28,7 @@ export function buildItemsForMatch(db: Db, sc: Scorecard): Built {
   // MCQ. The bank keeps every verified question; the feed only gets notable ones
   // ("who was not out on 0 off 0 balls?" is correct but is not trivia).
   const factById = new Map(verified.map((f) => [f.id, f]));
-  for (const q of questionsForMatch(db, sc.id)) {
+  for (const q of await questionsForMatch(db, sc.id)) {
     const f = factById.get(q.fact_id);
     if (f && !notable(f)) { dropped.push({ kind: "mcq", why: `${q.id}: not notable (${f.statement})` }); continue; }
     items.push({

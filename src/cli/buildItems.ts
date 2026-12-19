@@ -7,19 +7,21 @@ import { rateDifficulty } from "../pipeline/difficulty.js";
 
 // `npm run build:items [matchId ...]` (default: every match that has facts)
 // Builds MCQ / Pair It / Lifeline items, scores difficulty (one LLM call per new or changed item),
-// stores them in `items`, and exports data/seed/items.json, which the deployed server loads on start.
+// stores them in `items`, and exports data/seed/items.json, which `npm run seed` loads into the deployed DB.
+// SEED_MATCHES=<id,id> limits the export to those matches (the bank itself keeps everything), so a match
+// whose items are not ready to ship stays out of the seed until it is reprocessed.
 
-const db = openDb();
+const db = await openDb();
 const ids = process.argv.slice(2).length
   ? process.argv.slice(2)
-  : (db.prepare(`SELECT DISTINCT match_id FROM facts`).all() as { match_id: string }[]).map((r) => r.match_id);
+  : (await db.execute(`SELECT DISTINCT match_id FROM facts`)).rows.map((r) => String(r.match_id));
 
-const existing = new Map(allItems(db).map((i) => [i.id, i]));
+const existing = new Map((await allItems(db)).map((i) => [i.id, i]));
 let rated = 0, reused = 0;
 
 for (const matchId of ids) {
   const sc = parseScorecard(JSON.parse(await readFile(`data/raw/${matchId}.json`, "utf8")));
-  const { items, dropped } = buildItemsForMatch(db, sc);
+  const { items, dropped } = await buildItemsForMatch(db, sc);
   console.log(`\n${sc.name}\n  built: ${count(items)}  dropped: ${dropped.length}`);
   for (const d of dropped) console.log(`   - ${d.kind}: ${d.why}`);
 
@@ -37,20 +39,22 @@ for (const matchId of ids) {
       difficulty_parts = parts;
       rated++;
     }
-    upsertItem(db, { ...(same ? { ...item, payload: prev.payload } : item), difficulty, difficulty_parts });
+    await upsertItem(db, { ...(same ? { ...item, payload: prev.payload } : item), difficulty, difficulty_parts });
   }
   // An item that is no longer built (e.g. now filtered out) must leave the bank too.
-  const removed = deleteItemsExcept(db, items.map((i) => i.id), [matchId]);
+  const removed = await deleteItemsExcept(db, items.map((i) => i.id), [matchId]);
   if (removed) console.log(`  removed ${removed} items that are no longer built`);
 }
 
-// Export everything for the server's seed.
-const all = allItems(db);
+// Export for the deploy seed: every match, or only SEED_MATCHES if set.
+const seedMatches = (process.env.SEED_MATCHES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const all = (await allItems(db)).filter((i) => !seedMatches.length || seedMatches.includes(i.match_id));
 await mkdir("data/seed", { recursive: true });
 await writeFile("data/seed/items.json", JSON.stringify(all, null, 2) + "\n");
+if (seedMatches.length) console.log(`\nSeed limited to SEED_MATCHES: ${seedMatches.join(", ")}`);
 
 const u = getUsage();
-console.log(`\nItems in bank: ${count(all)}`);
+console.log(`\nItems in seed: ${count(all)}`);
 const buckets = [0, 0.2, 0.4, 0.6, 0.8, 1.01];
 console.log("Difficulty spread:");
 for (let i = 0; i < buckets.length - 1; i++) {
@@ -66,8 +70,9 @@ const byType = (t: string) => all.filter((i) => i.type === t).length;
 const snapshot = {
   at: new Date().toISOString(),
   difficultyModel: difficultyModel(),
-  facts: db.prepare(`SELECT match_id, outcome, COUNT(*) AS n FROM facts GROUP BY match_id, outcome`).all(),
-  rejectedQuestions: db.prepare(`SELECT reason, final, COUNT(*) AS n FROM rejected GROUP BY reason, final`).all(),
+  seedMatches: seedMatches.length ? seedMatches : "all",
+  facts: (await db.execute(`SELECT match_id, outcome, COUNT(*) AS n FROM facts GROUP BY match_id, outcome`)).rows,
+  rejectedQuestions: (await db.execute(`SELECT reason, final, COUNT(*) AS n FROM rejected GROUP BY reason, final`)).rows,
   items: { mcq: byType("mcq"), pairit: byType("pairit"), lifeline: byType("lifeline"), total: all.length },
   difficulty: {
     buckets: buckets.slice(0, -1).map((lo, i) => ({ from: lo, n: all.filter((x) => x.difficulty >= lo && x.difficulty < buckets[i + 1]!).length })),

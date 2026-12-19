@@ -3,10 +3,10 @@ import { openDb, storedForDuplicateCheck } from "../db.js";
 import { getScorecard } from "../ingest/cricket.js";
 import { parseScorecard, playersByTeam, roster, scorecardToText } from "../ingest/scorecard.js";
 import { poolsFrom } from "../pipeline/checks/options.js";
-import { checkerModel, getUsage } from "../llm/client.js";
+import { checkerModel, checkerProvider, getUsage } from "../llm/client.js";
 import { DUPLICATE_THRESHOLD } from "../pipeline/checks/duplicate.js";
 import { extractFacts } from "../pipeline/extractFacts.js";
-import { processFact, type FactOutcome } from "../pipeline/processFact.js";
+import { processFacts } from "../pipeline/processFact.js";
 import { newRunId } from "../runId.js";
 import { RejectReason } from "../schemas.js";
 
@@ -22,23 +22,22 @@ if (!matchId) {
 }
 const started = Date.now();
 const runId = newRunId();
-const db = openDb();
+const db = await openDb();
 
 // 1. Scorecard and facts.
 const sc = parseScorecard(await getScorecard(matchId));
 const card = scorecardToText(sc);
 const ctx = { header: card.header, players: playersByTeam(sc) };
 const pools = poolsFrom(roster(sc));
-console.log(`\n${card.header}\nResult: ${sc.status}\nRun: ${runId}   checker model: ${checkerModel()}\n`);
+console.log(`\n${card.header}\nResult: ${sc.status}\nRun: ${runId}   checker: ${checkerProvider()} ${checkerModel()}\n`);
 
 const { facts, rejected: snippetRejects, overLimit } = await extractFacts(matchId, card, runId);
 for (const r of snippetRejects) console.log(`FACT SKIPPED (${r.why}): ${r.statement}`);
 
-// 2. Each fact through write + checks, one at a time (free-tier rate limits).
-const stored = storedForDuplicateCheck(db, matchId);
+// 2. All facts through write + checks, in batched rounds (round 2 = the one retry).
+const stored = await storedForDuplicateCheck(db, matchId);
 const storedBefore = stored.length;
-const outcomes: FactOutcome[] = [];
-for (const fact of facts) outcomes.push(await processFact(fact, ctx, pools, db, stored, runId));
+const outcomes = await processFacts(facts, ctx, pools, db, stored, runId);
 
 // 3. Print accepted questions and every rejected attempt.
 const letter = (i: number) => String.fromCharCode(65 + i);
@@ -83,7 +82,7 @@ const u = getUsage();
 const pct = (a: number, b: number) => (b === 0 ? "n/a" : `${((100 * a) / b).toFixed(0)}%`);
 
 const totals = {
-  runId, matchId, checkerModel: checkerModel(), duplicateThreshold: DUPLICATE_THRESHOLD,
+  runId, matchId, checkerModel: checkerModel(), checkerProvider: checkerProvider(), duplicateThreshold: DUPLICATE_THRESHOLD,
   factsProposed: facts.length + snippetRejects.length + overLimit.length,
   factsKept: facts.length,
   snippetNotFound: snippetRejects.filter((r) => r.why === "snippet_not_found").length,
@@ -100,7 +99,8 @@ const totals = {
   rejectsByReasonAllAttempts: byReason(allAttempts),
   rejectsByReasonFinal: byReason(finalRejects),
   storedQuestionsBefore: storedBefore,
-  llmCalls: u.calls, inputTokens: u.inputTokens, outputTokens: u.outputTokens, embeddingCalls: u.embeddingCalls,
+  llmCalls: u.calls, inputTokens: u.inputTokens, outputTokens: u.outputTokens, thinkingTokens: u.thinkingTokens, embeddingCalls: u.embeddingCalls,
+  byProvider: u.byProvider,
   seconds: (Date.now() - started) / 1000,
 };
 await mkdir("metrics", { recursive: true });
