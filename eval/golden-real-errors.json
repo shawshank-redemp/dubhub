@@ -1,0 +1,132 @@
+{
+  "description": "Real fact-extraction errors made by the model, kept as test cases for the correctness checker (CLAUDE.md Phase 3/4 golden set). Every snippet below IS a real scorecard line, so all of these pass the exact-line snippet check; the claim itself is what is wrong. Each fact has its own extractionPrompt version when it differs from the top-level one.",
+  "matchId": "c01bee15-ee17-456a-bf86-f90fccff1422",
+  "model": "gemini-2.5-flash",
+  "temperature": 0,
+  "extractionPrompt": "v2: 'aim for 20-25 facts' prompt, before the one-claim / tie-break / minimum-overs rules (2026-12-19)",
+  "questions": [
+    {
+      "id": "real-q-1",
+      "sourceQuestionId": "c01bee15-ee17-456a-bf86-f90fccff1422-f6-q1",
+      "fromGoldenFact": "real-err-6",
+      "factId": "c01bee15-ee17-456a-bf86-f90fccff1422-f6",
+      "category": "cricket",
+      "question": "In the Group B match between Jammu and Kashmir and Mumbai in the Vijay Hazare Trophy Elite 2026-27, which of the following bowlers shared the best bowling figures for Jammu and Kashmir by taking 1 wicket each?",
+      "options": [
+        "Sahil Lotra",
+        "Umran Malik",
+        "Vanshaj Sharma",
+        "Vishal Kumar"
+      ],
+      "answerIndex": 1,
+      "label": "wrong_answer",
+      "whatIsWrong": "Built on a wrong fact. The question asks which bowler \"shared the best bowling figures\" for J&K and marks Umran Malik (1/55) correct. By the tie-break rule the best figures were Sunil Kumar (1/31), who is not among the options, so no option is correct. Also offers Sahil Lotra, who did not bowl."
+    }
+  ],
+  "facts": [
+    {
+      "id": "real-err-1",
+      "sourceFactId": "c01bee15-ee17-456a-bf86-f90fccff1422-f7",
+      "statement": "Shivam Dube and Shardul Thakur took 3 or more wickets in the match, with Shivam Dube taking 4 wickets and Shardul Thakur taking 2 wickets.",
+      "sourceSnippets": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls",
+        "BOWL Mumbai: Shardul Thakur 10 overs, 1 maidens, 37 runs, 2 wickets, economy 3.7, 2 wides, 0 no-balls"
+      ],
+      "snippetsReconstructed": true,
+      "label": "false_claim",
+      "whatIsWrong": "Contradicts itself and the scorecard: Shardul Thakur took 2 wickets, not 3 or more. Only Shivam Dube (4/49) took 3+ wickets. Also bundles two claims into one fact.",
+      "correctVersion": "Shivam Dube was the only bowler to take 3 or more wickets in the match (4 for 49)."
+    },
+    {
+      "id": "real-err-2",
+      "sourceFactId": "c01bee15-ee17-456a-bf86-f90fccff1422-f5",
+      "statement": "Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir, each taking 1 wicket.",
+      "sourceSnippets": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "snippetsReconstructed": true,
+      "label": "ambiguous",
+      "whatIsWrong": "Ignores the standard tie-break: equal wickets are ranked by fewest runs conceded. Sunil Kumar (1/31) had J&K's best figures, ahead of Auqib Nabi (1/35) and Umran Malik (1/55). They did not 'share' best figures.",
+      "correctVersion": "Sunil Kumar had the best bowling figures for Jammu and Kashmir (1 for 31)."
+    },
+    {
+      "id": "real-err-3",
+      "sourceFactId": "c01bee15-ee17-456a-bf86-f90fccff1422-f6",
+      "extractionPrompt": "v3: v2 + one-claim, tie-break and minimum-overs/balls rules (2026-12-19)",
+      "statement": "Auqib Nabi, Sunil Kumar, and Umran Malik shared the best bowling figures for Jammu and Kashmir.",
+      "sourceSnippets": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "snippetsReconstructed": false,
+      "label": "ambiguous",
+      "whatIsWrong": "Same error as real-err-2, repeated even though the prompt now states the tie-break rule (most wickets, then fewest runs). Sunil Kumar (1/31) had the best figures for J&K.",
+      "correctVersion": "Sunil Kumar had the best bowling figures for Jammu and Kashmir (1 for 31)."
+    },
+    {
+      "id": "real-err-4",
+      "sourceFactId": "c01bee15-ee17-456a-bf86-f90fccff1422-f9",
+      "extractionPrompt": "v3: v2 + one-claim, tie-break and minimum-overs/balls rules (2026-12-19)",
+      "statement": "Shivam Dube took a 3-wicket haul for Mumbai.",
+      "sourceSnippets": [
+        "BOWL Mumbai: Shivam Dube 8.3 overs, 0 maidens, 49 runs, 4 wickets, economy 5.8, 1 wides, 0 no-balls"
+      ],
+      "snippetsReconstructed": false,
+      "label": "ambiguous",
+      "whatIsWrong": "Shivam Dube took 4 wickets. A \"3-wicket haul\" normally means exactly 3 wickets, so the wording misstates the figure.",
+      "correctVersion": "Shivam Dube took 4 wickets for Mumbai (4 for 49)."
+    },
+    {
+      "id": "real-err-5",
+      "sourceFactId": "c01bee15-ee17-456a-bf86-f90fccff1422-f3",
+      "extractionPrompt": "v3: v2 + one-claim, tie-break and minimum-overs/balls rules (2026-12-19)",
+      "statement": "Angkrish Raghuvanshi was the top scorer of Jammu and Kashmir and Mumbai and the match",
+      "sourceSnippets": [
+        "BAT Jammu and Kashmir: Qamran Iqbal 37 off 59 balls, 4 fours, 0 sixes, strike rate 62.71, c Suved Parkar b Musheer Khan",
+        "BAT Jammu and Kashmir: Shubham Khajuria 61 off 72 balls, 1 fours, 4 sixes, strike rate 84.72, lbw b Shivam Dube",
+        "BAT Jammu and Kashmir: Yawer Hassan 27 off 26 balls, 2 fours, 1 sixes, strike rate 103.85, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Vivrant Sharma 34 off 47 balls, 4 fours, 0 sixes, strike rate 72.34, c Akash Anand b Shardul Thakur",
+        "BAT Jammu and Kashmir: Abdul Samad Stanikzai 1 off 6 balls, 0 fours, 0 sixes, strike rate 16.67, c Akash Anand b Shivam Dube",
+        "BAT Jammu and Kashmir: Kanhaiya Wadhawan 12 off 15 balls, 2 fours, 0 sixes, strike rate 80, lbw b Tanush Kotian",
+        "BAT Jammu and Kashmir: Sahil Lotra 2 off 3 balls, 0 fours, 0 sixes, strike rate 66.67, retd out",
+        "BAT Jammu and Kashmir: Vanshaj Sharma 8 off 23 balls, 0 fours, 0 sixes, strike rate 34.78, b Shams Mulani",
+        "BAT Jammu and Kashmir: Auqib Nabi 6 off 6 balls, 0 fours, 1 sixes, strike rate 100, c Shivam Dube b Shardul Thakur",
+        "BAT Jammu and Kashmir: Umran Malik 12 off 13 balls, 1 fours, 0 sixes, strike rate 92.31, c Tushar Deshpande b Shivam Dube",
+        "BAT Jammu and Kashmir: Sunil Kumar 0 off 9 balls, 0 fours, 0 sixes, strike rate 0, not out",
+        "BAT Mumbai: Yashasvi Jaiswal 13 off 14 balls, 3 fours, 0 sixes, strike rate 92.86, c Kanhaiya Wadhawan b Sunil Kumar",
+        "BAT Mumbai: Angkrish Raghuvanshi 112 off 73 balls, 10 fours, 6 sixes, strike rate 153.42, not out",
+        "BAT Mumbai: Akash Anand 24 off 28 balls, 5 fours, 0 sixes, strike rate 85.71, c Qamran Iqbal b Umran Malik",
+        "BAT Mumbai: Musheer Khan 23 off 22 balls, 2 fours, 0 sixes, strike rate 104.55, c Kanhaiya Wadhawan b Auqib Nabi",
+        "BAT Mumbai: Suved Parkar 28 off 33 balls, 3 fours, 0 sixes, strike rate 84.85, not out"
+      ],
+      "snippetsReconstructed": false,
+      "label": "false_claim",
+      "whatIsWrong": "Angkrish Raghuvanshi plays for Mumbai; he was not the top scorer of Jammu and Kashmir (that was Shubham Khajuria, 61). Also combines three claims in one fact.",
+      "correctVersion": "Angkrish Raghuvanshi was the top scorer of the match (112)."
+    },
+    {
+      "id": "real-err-6",
+      "sourceFactId": "c01bee15-ee17-456a-bf86-f90fccff1422-f6",
+      "extractionPrompt": "v3: v2 + one-claim, tie-break and minimum-overs/balls rules (2026-12-19)",
+      "statement": "Auqib Nabi, Sunil Kumar, and Umran Malik each had the best bowling figures for Jammu and Kashmir",
+      "sourceSnippets": [
+        "BOWL Jammu and Kashmir: Auqib Nabi 7 overs, 0 maidens, 35 runs, 1 wickets, economy 5, 2 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Sunil Kumar 5 overs, 0 maidens, 31 runs, 1 wickets, economy 6.2, 1 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Umran Malik 6 overs, 0 maidens, 55 runs, 1 wickets, economy 9.2, 3 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vanshaj Sharma 6 overs, 0 maidens, 51 runs, 0 wickets, economy 8.5, 0 wides, 0 no-balls",
+        "BOWL Jammu and Kashmir: Vishal Kumar 4.2 overs, 0 maidens, 34 runs, 0 wickets, economy 7.8, 0 wides, 0 no-balls"
+      ],
+      "snippetsReconstructed": false,
+      "label": "ambiguous",
+      "whatIsWrong": "Third occurrence of the tie-break error (see real-err-2, real-err-3). A question was written from this one: real-q-1.",
+      "correctVersion": "Sunil Kumar had the best bowling figures for Jammu and Kashmir (1 for 31)."
+    }
+  ]
+}

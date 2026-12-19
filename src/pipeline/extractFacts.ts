@@ -1,0 +1,75 @@
+import { z } from "zod";
+import type { ScorecardText } from "../ingest/scorecard.js";
+import { callJson } from "../llm/client.js";
+import { Fact } from "../schemas.js";
+
+// Scorecard text -> small, checkable facts.
+// The LLM proposes facts and quotes whole scorecard lines as evidence.
+// Code then checks every quoted line exists word for word; facts that fail are
+// returned in `rejected` (printed and counted, never silently dropped).
+
+const MAX_FACTS = 25;
+
+// What the LLM returns: facts without ids or matchId (code adds those).
+const FactDraft = Fact.pick({ statement: true, sourceSnippets: true });
+type FactDraft = z.infer<typeof FactDraft>;
+const ExtractReply = z.object({ facts: z.array(FactDraft) });
+
+export type SnippetReject = { statement: string; missingSnippets: string[] };
+export type ExtractResult = { facts: Fact[]; rejected: SnippetReject[]; overLimit: FactDraft[] };
+
+const SYSTEM = `You extract trivia facts from a cricket scorecard. You reply only with JSON.
+
+Rules:
+- Use ONLY information in the scorecard text. No outside knowledge about players, teams or history.
+- One claim per fact. Never combine two claims in one fact (no "and", no "after winning the toss" add-ons); write two facts instead.
+- Each fact is short and can be checked against the scorecard. Use full player names and team names exactly as written.
+- sourceSnippets: copy every scorecard line needed to prove the fact, each as a COMPLETE line, character for character, including its prefix (e.g. "BAT Mumbai: ...").
+- Comparison facts (top scorer, best bowling figures, best economy, most sixes, ...) must quote EVERY line they compare against. Example: "X was the top scorer of the match" quotes every BAT line from both innings; "Y had the best economy for Mumbai" quotes every BOWL line of Mumbai's bowlers.
+- Only state numbers that appear in the quoted lines. Do not calculate new numbers (no sums, differences or required rates). Comparisons (higher, lowest, most) are fine.
+- "Best bowling figures" = most wickets; ties are broken by fewest runs conceded. Exactly one bowler has the best figures unless both wickets AND runs are equal.
+- Economy comparisons only include bowlers with at least 3 overs. Strike-rate comparisons only include batters who faced at least 10 balls. Say so in the fact (e.g. "among bowlers with at least 3 overs").
+- Overs use cricket notation: 8.3 overs = 8 overs and 3 balls. "retd out" = retired out. "c A b B" = caught by A off bowler B; "lbw b B" = leg before wicket to B; "b B" = bowled by B.
+
+Aim for 20 to ${MAX_FACTS} facts (never more than ${MAX_FACTS}), most interesting first. Cover ALL of these:
+1. The result and the margin; the toss.
+2. The top scorer of EACH team, and the top scorer of the match.
+3. Best bowling figures for EACH team, and for the match.
+4. Milestones: 50s, 100s, 3+ wicket hauls, not-out innings in a chase.
+5. Standout strike rates: the highest AND the lowest (batters with at least 10 balls).
+6. Economy: the best AND the most expensive (bowlers with at least 3 overs).
+7. Who dismissed whom for the key batters (each team's top scorers and the not-out or 50+ batters): how they got out and to which bowler, and who took the catch.
+8. Other comparison facts (most sixes, most fours, most maidens).
+Skip trivial facts: extras, wides and no-balls, low tail-end scores, unremarkable spells.
+
+Reply as: {"facts": [{"statement": "...", "sourceSnippets": ["<full line>", "..."]}]}`;
+
+export async function extractFacts(matchId: string, card: ScorecardText): Promise<ExtractResult> {
+  const reply = await callJson({
+    label: "extractFacts",
+    system: SYSTEM,
+    user: `Scorecard:\n\n${card.text}`,
+    schema: ExtractReply,
+    temperature: 0,
+  });
+
+  // Exact whole-line match (after trimming spaces). Stricter than a substring check:
+  // a snippet like "112" would be "in" the text but proves nothing.
+  const knownLines = new Set(card.lines.map((l) => l.trim()));
+  const facts: Fact[] = [];
+  const rejected: SnippetReject[] = [];
+
+  const kept = reply.facts.slice(0, MAX_FACTS);
+  const overLimit = reply.facts.slice(MAX_FACTS);
+
+  for (const draft of kept) {
+    const missingSnippets = draft.sourceSnippets.filter((s) => !knownLines.has(s.trim()));
+    if (missingSnippets.length > 0) {
+      rejected.push({ statement: draft.statement, missingSnippets });
+      continue;
+    }
+    facts.push(Fact.parse({ id: `${matchId}-f${facts.length + 1}`, matchId, ...draft }));
+  }
+
+  return { facts, rejected, overLimit };
+}
